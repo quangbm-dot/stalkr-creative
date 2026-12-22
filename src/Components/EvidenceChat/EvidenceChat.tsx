@@ -76,6 +76,16 @@ const QUESTION_TYPING_MAX_MS = 1500;
 function questionTypingDuration(line: string): number {
   return Math.min(QUESTION_TYPING_MAX_MS, QUESTION_TYPING_BASE_MS + line.length * QUESTION_TYPING_PER_CHAR_MS);
 }
+
+// v22: so khớp đáp án GÕ TAY khoan dung hơn — chữ hoa/thường, khoảng trắng
+// thừa, dấu câu đầu/cuối không còn tính là sai. KHÔNG bỏ ký tự ở giữa chuỗi
+// (số, $...) — "$340" vẫn phải gõ đúng "$340", chỉ khoan dung phần thừa ở
+// 2 đầu. Áp dụng cho CẢ đáp án gõ tay lẫn chip (chip gửi đúng nguyên văn
+// round.correct nên so khớp chuẩn hoá vẫn luôn đúng y như so khớp tuyệt đối
+// trước đây, không đổi hành vi của chip).
+function normalizeAnswer(text: string): string {
+  return text.trim().toLowerCase().replace(/\s+/g, " ").replace(/^["'.,!?]+|["'.,!?]+$/g, "");
+}
 // v20: 1 số case viết round.prompt thành 1 khối dài liền (không có "\n" tách
 // dòng thủ công, vd câu Q1 của nhiều case) — khi đó promptLines chỉ có ĐÚNG
 // 1 "dòng" rất dài, hiện "..." xong là cả khối chữ dài bật ra 1 lúc, mất hẳn
@@ -163,6 +173,9 @@ export default function EvidenceChat({
   // v20: số đáp án gợi ý ĐÃ hiện ra (0..round.choices.length) — tăng dần
   // từng cái 1 sau khi câu hỏi hiện xong, xem effect bên dưới.
   const [chipsRevealed, setChipsRevealed] = useState(0);
+  // v22: ô gõ đáp án thật (song song với chip, không thay thế) — giá trị
+  // đang gõ dở, chưa gửi.
+  const [typedValue, setTypedValue] = useState("");
   // v20: lịch sử các câu ĐÃ trả lời đúng trong case này — hiện lại tĩnh phía
   // trên, cuộn lên trên khi câu mới xuất hiện, giống 1 đoạn chat thật tích
   // luỹ dần thay vì xoá sạch mỗi khi sang round (điều người chơi vừa yêu
@@ -358,7 +371,10 @@ export default function EvidenceChat({
   // sau 1 nhịp "đang nhập" thay vì đổi ngay lập tức.
   const evaluate = (choice: string) => {
     if (!round) return;
-    if (choice === round.correct) {
+    // v22: so khớp chuẩn hoá (xem normalizeAnswer) — cho phép đáp án gõ tay
+    // sai hoa/thường hay thừa khoảng trắng vẫn tính đúng; chip gửi nguyên
+    // văn round.correct nên không đổi hành vi cũ của chip.
+    if (normalizeAnswer(choice) === normalizeAnswer(round.correct)) {
       onEvidenceFound();
 
       const pct = ((roundIndex + 1) / caseData.evidenceTotal) * 100;
@@ -424,6 +440,17 @@ export default function EvidenceChat({
         }
       }, CHIP_TYPE_MS);
     }, TYPING_ME_DOTS_MS);
+  };
+
+  // v22: gửi đáp án GÕ TAY — dùng lại NGUYÊN pipeline của pickChip (cùng
+  // hiệu ứng "..." rồi chữ chạy dần vào bong bóng) thay vì tự viết luồng
+  // riêng, để hành vi đúng/sai, confetti, milestone... giống hệt chip,
+  // không có đường rẽ nhánh thứ 2 phải giữ đồng bộ về sau.
+  const submitTyped = () => {
+    const value = typedValue.trim();
+    if (!value || phase !== "idle") return;
+    setTypedValue("");
+    pickChip(value);
   };
 
   useEffect(() => () => {
@@ -711,6 +738,35 @@ export default function EvidenceChat({
                     </button>
                   );
                 })}
+              </div>
+            )}
+
+            {/* v22: ô gõ đáp án thật — song song với chip phía trên (gõ tay
+                HOẶC bấm chip đều trả lời được), theo đúng khung "Your
+                Answer..." của video tham khảo. Không autoFocus — tránh bàn
+                phím tự bật lên ngay khi câu hỏi vừa hiện, làm giật layout. */}
+            {questionShown && !answeredCorrectly && (
+              <div className={styles.typedRow}>
+                <input
+                  type="text"
+                  className={styles.typedInput}
+                  placeholder="Your Answer..."
+                  value={typedValue}
+                  disabled={phase !== "idle"}
+                  onChange={(e) => setTypedValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") submitTyped();
+                  }}
+                />
+                <button
+                  type="button"
+                  className={styles.typedSend}
+                  disabled={phase !== "idle" || !typedValue.trim()}
+                  onClick={submitTyped}
+                  aria-label="Send answer"
+                >
+                  ➤
+                </button>
               </div>
             )}
 
