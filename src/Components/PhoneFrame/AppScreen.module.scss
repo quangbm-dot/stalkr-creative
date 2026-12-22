@@ -1,6 +1,18 @@
+// v22 (sau feedback): "màn hình" đã có khung bo góc riêng (HomeScreen dùng
+// overlay mask, xem PhoneFrame .bezelMask) — mini app giờ fit CỨNG đúng
+// kích thước đó luôn (top/bottom/left/right + border-radius y hệt), thay
+// vì inset:0 full-bleed rồi tự lẹm vào góc bo của mask đè lên trên. Header
+// (nút back/title) giờ nằm NGAY TRONG box đã bo góc này nên không còn bị
+// khoét mất 1 phần nữa — các con số 110/70/10/26 phải khớp đúng
+// .bezelMask bên PhoneFrame.module.scss.
 .appscreen {
   position: absolute;
-  inset: 0;
+  top: 110px;
+  bottom: 70px;
+  left: 10px;
+  right: 10px;
+  border-radius: 26px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   animation: appopen 0.18s ease-out;
@@ -31,10 +43,9 @@
   grid-template-columns: 52px 1fr 52px;
   align-items: center;
   height: 46px;
-  // Mọi app đều mở full màn hình (inset:0), nên luôn bị dải StatusBar+TopBar
-  // (.aboveBar, cao 96px, xem PhoneFrame.module.scss) đè lên trên — chừa
-  // đúng khoảng đó.
-  margin-top: 96px;
+  // v22: .appscreen giờ đã tự fit đúng khung bo góc (bắt đầu NGAY DƯỚI
+  // .aboveBar + gap rồi, xem comment .appscreen) — không cần margin-top
+  // riêng để né .aboveBar nữa, box đã tự nằm đúng chỗ.
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
 
