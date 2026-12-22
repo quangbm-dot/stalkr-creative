@@ -1,6 +1,8 @@
 import { useState, type MouseEvent } from "react";
 import type { CaseConfig } from "../../../types/case";
 import AppScreen from "../../PhoneFrame/AppScreen";
+import Icon from "../../Icon/Icon";
+import { iconChevronLeft, iconChevronRight } from "../../../Assets/Icons/icons";
 import styles from "./Photos.module.scss";
 
 interface PhotosProps {
@@ -139,7 +141,7 @@ export default function Photos({ caseData, onBack, hintTargetId, onFoundClue }: 
           <div className={styles.viewerStage}>
             {openIndex! > 0 && (
               <button type="button" className={styles.viewerPrev} onClick={() => step(-1)} aria-label="Previous">
-                ‹
+                <Icon src={iconChevronLeft} size={18} />
               </button>
             )}
             <img
@@ -151,7 +153,7 @@ export default function Photos({ caseData, onBack, hintTargetId, onFoundClue }: 
             />
             {openIndex! < visiblePhotos.length - 1 && (
               <button type="button" className={styles.viewerNext} onClick={() => step(1)} aria-label="Next">
-                ›
+                <Icon src={iconChevronRight} size={18} />
               </button>
             )}
             {/* Ảnh thường (stock) không tự chứa được chữ/số thật của case —

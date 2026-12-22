@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Icon from "../Icon/Icon";
+import { iconChevronLeft } from "../../Assets/Icons/icons";
 import styles from "./AppScreen.module.scss";
 
 interface AppScreenProps {
@@ -23,7 +25,7 @@ export default function AppScreen({
       <div className={styles.appbar}>
         <span className={styles.backWrap}>
           <button type="button" className={styles.back} onClick={onBack} aria-label="Back">
-            ‹
+            <Icon src={iconChevronLeft} size={20} />
           </button>
           {/* Đang ở đúng app cần tìm manh mối chưa có cách báo rõ ràng (vd
               Phone không highlight được dòng cụ thể), hoặc đang ở sai app —

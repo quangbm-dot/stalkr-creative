@@ -1,4 +1,6 @@
 import type { CaseConfig } from "../../types/case";
+import Icon from "../Icon/Icon";
+import { iconChevronRight } from "../../Assets/Icons/icons";
 import styles from "./CaseIntro.module.scss";
 
 interface CaseIntroProps {
@@ -68,7 +70,9 @@ export default function CaseIntro({ caseData, evidenceFound, onContinue }: CaseI
         </div>
 
         <button type="button" className={styles.cta} onClick={onContinue}>
-          <span className={styles.ctaIcon}>›</span>
+          <span className={styles.ctaIcon}>
+            <Icon src={iconChevronRight} size={14} />
+          </span>
           Continue investigating
         </button>
       </div>

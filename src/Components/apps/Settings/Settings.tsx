@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { CaseConfig } from "../../../types/case";
 import AppScreen from "../../PhoneFrame/AppScreen";
+import Icon from "../../Icon/Icon";
+import { iconChevronRight } from "../../../Assets/Icons/icons";
 import styles from "./Settings.module.scss";
 
 interface SettingsProps {
@@ -69,14 +71,18 @@ export default function Settings({ caseData, onBack, hintTargetId, onFoundClue }
             onClick={() => setShowScreenTime(true)}
           >
             <span>Screen Time</span>
-            <span className={styles.caret}>›</span>
+            <span className={styles.caret}>
+              <Icon src={iconChevronRight} size={16} />
+            </span>
             {needsScreenTime && <span className={styles.hintHand}>👆</span>}
           </button>
         )}
         {ROWS.map((row) => (
           <div key={row} className={styles.row}>
             <span>{row}</span>
-            <span className={styles.caret}>›</span>
+            <span className={styles.caret}>
+              <Icon src={iconChevronRight} size={16} />
+            </span>
           </div>
         ))}
       </div>
