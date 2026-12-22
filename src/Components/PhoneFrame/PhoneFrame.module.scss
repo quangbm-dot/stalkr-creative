@@ -69,9 +69,6 @@
    của .frame, không cần set width bằng tay theo scale*393px nữa, và không
    cần .outer chừa thêm padding riêng (nên không còn làm lệch scale giữa các
    màn — xem comment .outer). */
-// v22 (sau feedback, theo ảnh mẫu): bo tròn góc DƯỚI của dải đen này — phần
-// bị "cắt" lộ ra đúng mép TRÊN bo tròn của nội dung bên dưới (wallpaper/app)
-// đang nằm SẴN phía sau (z-index thấp hơn), không cần đổi gì ở children.
 .aboveBar {
   position: absolute;
   top: 0;
@@ -80,7 +77,6 @@
   height: 96px;
   box-sizing: border-box;
   background: #000;
-  border-radius: 0 0 22px 22px;
   z-index: 3;
 }
 
@@ -88,8 +84,7 @@
 // cho thanh chat thu gọn cũ (từng portal vào #phone-below-bar, nay đã bỏ).
 // Cố định 56px, luôn đứng yên ở đáy, không phụ thuộc trạng thái câu hỏi.
 // v22 (sau feedback, theo ảnh mẫu): nền đen riêng (trước trong suốt, nút
-// nổi thẳng lên nội dung) + bo tròn góc TRÊN — cùng kỹ thuật với .aboveBar,
-// lộ ra mép DƯỚI bo tròn của nội dung phía sau qua góc bị "cắt".
+// nổi thẳng lên nội dung).
 .ctaBar {
   position: absolute;
   left: 0;
@@ -97,6 +92,29 @@
   bottom: 0;
   height: 56px;
   background: #000;
-  border-radius: 22px 22px 0 0;
   z-index: 2;
+}
+
+// v22 (sau 2 lần feedback: "bo góc ngược", "gap trên dưới không đủ"): bo
+// góc riêng trên .aboveBar/.ctaBar (thử trước) tạo ra vết khuyết nhỏ ở
+// đúng 2 góc cực trái/phải — không giống 1 "màn hình bo góc" thật, vì phần
+// giữa 2 góc vẫn là 1 đường thẳng dài. Cách đúng: phủ 1 lớp overlay trong
+// suốt có LỖ bo góc (box-shadow lan vô cực ra ngoài border-radius của
+// chính nó — kỹ thuật "inverse rounded mask" thuần CSS) NGAY TRÊN nội dung,
+// không đụng gì tới layout/toạ độ của children (không phải bọc children
+// vào 1 khung nhỏ hơn — tránh phải sửa lại mọi offset bottom/padding-top
+// đang tính theo đúng canvas 393x852 đầy đủ ở từng màn). Lỗ hở này chính là
+// khoảng gap đen quanh "màn hình" + góc bo thật, liền 1 đường cong trơn.
+.bezelMask {
+  position: absolute;
+  // Chừa gap đen thật (không chỉ bằng đúng mép .aboveBar/.ctaBar) — 96+14
+  // và 56+14, đúng ý "gap trên dưới chưa đủ".
+  top: 110px;
+  bottom: 70px;
+  left: 10px;
+  right: 10px;
+  border-radius: 26px;
+  box-shadow: 0 0 0 9999px #000;
+  z-index: 1;
+  pointer-events: none;
 }

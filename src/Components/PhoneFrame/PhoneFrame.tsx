@@ -85,6 +85,10 @@ export default function PhoneFrame({
                 cần tính tay nữa. */}
             {aboveBar && <div className={styles.aboveBar}>{aboveBar}</div>}
             {ctaBar && <div className={styles.ctaBar}>{ctaBar}</div>}
+            {/* v22 (sau feedback): "màn hình" bo góc trên/dưới + có gap đen
+                thật quanh nó, giống ảnh mẫu — xem comment .bezelMask ở SCSS.
+                Chỉ hiện khi có cả 2 dải đen (đúng màn phone, xem App.tsx). */}
+            {aboveBar && ctaBar && <div className={styles.bezelMask} />}
           </div>
         </div>
       </div>
