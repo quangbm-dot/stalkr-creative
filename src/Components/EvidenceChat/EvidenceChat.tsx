@@ -941,15 +941,21 @@ export default function EvidenceChat({
             đáp đúng/sai đang "nhắn" ra sau khi gửi từ bên trong overlay. */}
         {round && showHintOverlay && !answeredCorrectly && (
           <div className={styles.hintOverlay}>
-            <button
-              type="button"
-              className={styles.hintOverlayClose}
-              onClick={() => setShowHintOverlay(false)}
-              aria-label="Close hint"
-            >
-              ✕
-            </button>
-            <div className={styles.hintOverlayScroll}>
+            {/* v22 (sau feedback): dialog trước cao kịch .sheet (inset:0),
+                ở app thật ngắn hơn nhiều — tách riêng lớp nền mờ (.hintOverlay,
+                phủ hết) với 1 "sheet" con cao theo ĐÚNG nội dung, chặn trần
+                bằng max-height, neo đáy — ngắn khi nội dung ít, chỉ cuộn khi
+                thật sự tràn quá max-height. */}
+            <div className={styles.hintSheet}>
+              <button
+                type="button"
+                className={styles.hintOverlayClose}
+                onClick={() => setShowHintOverlay(false)}
+                aria-label="Close hint"
+              >
+                ✕
+              </button>
+              <div className={styles.hintOverlayScroll}>
               <span className={styles.hintOverlayLabel}>
                 Question {roundIndex + 1} · Answer unlocked
               </span>
@@ -989,6 +995,7 @@ export default function EvidenceChat({
                   </button>
                 </div>
               ))}
+              </div>
             </div>
           </div>
         )}
