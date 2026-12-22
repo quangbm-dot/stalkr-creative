@@ -197,9 +197,11 @@ const CHIP_REVEAL_STAGGER_MS = 160;
 // chipsRevealed theo, không thì nó vẫn chạy nền + kéo .log tự scroll xuống
 // đáy mỗi tick dù không có gì đổi trên màn hình (review bắt được).
 const CHIPS_HIDDEN = true;
-// v22 (theo yêu cầu người dùng): mỗi câu hỏi có sẵn 3 lượt gợi ý, không
-// phải 1 — bấm hết 3 lượt mới khoá nút lại.
-const HINTS_PER_ROUND = 3;
+// v22 (fix theo feedback): hint là ngân sách DÙNG CHUNG cho CẢ CASE — tổng
+// cộng 3 lần, không phải 3 lần MỖI câu hỏi. Dùng ở câu nào mất câu đó,
+// không hồi lại khi sang câu mới (xem resetForRound — không còn dòng reset
+// hintUsesLeft nữa).
+const HINT_BUDGET_TOTAL = 3;
 
 /**
  * v10: clone y hệt popup câu hỏi của V8 — 1 "thẻ câu hỏi" tĩnh (không phải
@@ -221,10 +223,10 @@ export default function EvidenceChat({
   // mối trong phone — chỉ hiện khi URL có #dev (cùng điều kiện với DevBar).
   const [devReview] = useState(() => /dev/.test(location.hash));
   const [roundIndex, setRoundIndex] = useState(0);
-  // Không giới hạn tổng số gợi ý, nhưng mỗi câu chỉ được bấm "dùng" tối đa
-  // HINTS_PER_ROUND lần (chống spam) — theo yêu cầu người dùng, mỗi câu có
-  // sẵn 3 lượt, không phải 1.
-  const [hintUsesLeft, setHintUsesLeft] = useState(HINTS_PER_ROUND);
+  // v22 (fix): ngân sách hint DÙNG CHUNG cho cả case (HINT_BUDGET_TOTAL = 3
+  // lần tổng, không phải 3 lần/câu) — state này KHÔNG bị reset trong
+  // resetForRound() nữa, giảm dần vĩnh viễn qua các round.
+  const [hintUsesLeft, setHintUsesLeft] = useState(HINT_BUDGET_TOTAL);
   const [showHint, setShowHint] = useState(false);
   // v22: overlay "Reveal Hint" toàn màn (mắt/bulb ở thanh gõ mở ra) — gộp
   // lại ĐÚNG nội dung đã có (round.hint, round.choices) vào 1 khung lớn dễ
@@ -242,6 +244,13 @@ export default function EvidenceChat({
   // khỏi khối gợi ý (không bao giờ hiện lại ở round này), còn lại vẫn chọn
   // tiếp được. Reset khi sang round mới.
   const [triedWrong, setTriedWrong] = useState<Set<string>>(new Set());
+  // v22 (fix): các lượt trả lời SAI đã "chốt" xong (hết hiệu ứng, đã nhận
+  // wrongReply) — trước đây dọn về rỗng (setSentText(null)) ngay sau khi
+  // phản hồi xong, làm cả câu sai lẫn lời đáp "Not that..." biến mất khỏi
+  // khung chat sau vài giây, trông như bị xoá. Giờ mỗi lượt sai được CHỐT
+  // lại vĩnh viễn vào đây (như 1 đoạn chat đã xong), không tự ẩn nữa —
+  // reset về rỗng khi sang round mới (xem resetForRound).
+  const [wrongLog, setWrongLog] = useState<{ text: string; reply: string }[]>([]);
   // v20: số dòng của round.prompt ĐÃ "nhắn" xong (0 = đang gõ dòng đầu, chưa
   // hiện dòng nào) — xem effect bên dưới. questionShown = đã nhắn hết toàn
   // bộ câu hỏi (kể cả dòng dẫn truyện lẫn câu hỏi thật), lúc đó mới cho dùng
@@ -326,7 +335,7 @@ export default function EvidenceChat({
     // v22 (fix): thiếu showHint trong dependency — bấm 💡 hiện bong bóng
     // hint vàng (thêm hẳn 1 khối mới bên dưới câu hỏi) nhưng khung chat
     // không tự cuộn xuống, hint bị khuất phải tự kéo tay mới thấy.
-  }, [expanded, roundIndex, scrollKey, lineIndex, lineGap, chipsRevealed, history.length, showHint]);
+  }, [expanded, roundIndex, scrollKey, lineIndex, lineGap, chipsRevealed, history.length, showHint, wrongLog.length]);
 
   // v20: TRƯỚC đây việc "dọn dẹp" khi sang round mới (showHint/phase/
   // sentText/lineIndex/...) nằm trong 1 useEffect phụ thuộc [roundIndex] —
@@ -340,11 +349,15 @@ export default function EvidenceChat({
   // roundIndex mới và mọi state dọn dẹp luôn xuất hiện CÙNG 1 khung hình.
   const resetForRound = () => {
     setShowHint(false);
-    setHintUsesLeft(HINTS_PER_ROUND);
+    // v22 (fix theo feedback): hint là ngân sách DÙNG CHUNG cho cả case (3
+    // lần tổng, dùng câu nào mất câu đó) — KHÔNG hồi lại mỗi round nữa,
+    // nên bỏ hẳn dòng reset ở đây (hintUsesLeft chỉ còn được set lúc khai
+    // báo state, giảm dần vĩnh viễn qua useHint()).
     setPhase("idle");
     setSentText(null);
     setWrongAttempts(0);
     setTriedWrong(new Set());
+    setWrongLog([]);
     setShowConfetti(false);
     setLineIndex(0);
     setLineGap(false);
@@ -437,7 +450,13 @@ export default function EvidenceChat({
         // v20: đáp án vừa sai (sentText lúc này) được thêm vào triedWrong
         // NGAY lúc dọn sentText — chip của nó chuyển thẳng từ "đỏ" sang "ẩn
         // dần" trong cùng 1 nhịp, không có khoảng chớp màu thường ở giữa.
-        if (sentText) setTriedWrong((s) => new Set(s).add(sentText));
+        if (sentText) {
+          setTriedWrong((s) => new Set(s).add(sentText));
+          setWrongLog((log) => [
+            ...log,
+            { text: sentText, reply: round?.wrongReply[Math.min(wrongAttempts - 1, round.wrongReply.length - 1)] ?? "" },
+          ]);
+        }
         setPhase("idle");
         setSentText(null);
       }, WRONG_REPLY_MS);
@@ -852,6 +871,16 @@ export default function EvidenceChat({
                 })}
               </div>
             )}
+
+            {/* v22 (fix): các lượt trả lời SAI đã chốt xong trong round này —
+                đứng yên vĩnh viễn (.noEntrance, không replay hiệu ứng mỗi
+                lần re-render), KHÔNG tự biến mất như trước nữa. */}
+            {wrongLog.map((w, i) => (
+              <div key={i} className={styles.replyChat}>
+                <div className={`${styles.replyMe} ${styles.replyWrong} ${styles.noEntrance}`}>{w.text}</div>
+                <div className={`${styles.replyThem} ${styles.noEntrance}`}>{w.reply}</div>
+              </div>
+            ))}
 
             {/* v20: bấm chọn 1 đáp án — bong bóng "mình" hiện "..." (đang
                 nhập) 1 nhịp trước (giống hệt kiểu "đang nhập" của informant),
