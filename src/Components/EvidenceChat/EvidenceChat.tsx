@@ -536,12 +536,13 @@ export default function EvidenceChat({
   // hiệu ứng "..." rồi chữ chạy dần vào bong bóng) thay vì tự viết luồng
   // riêng, để hành vi đúng/sai, confetti, milestone... giống hệt chip,
   // không có đường rẽ nhánh thứ 2 phải giữ đồng bộ về sau.
-  // v22 (sau feedback): KHÔNG xoá ô nhập ngay khi gửi nữa — sai thì vẫn còn
-  // nguyên chữ vừa gõ để người chơi đi tìm thêm/sửa lại, không phải gõ lại
-  // từ đầu. Đúng thì resetForRound() (goNext) đã tự xoá cho câu kế tiếp rồi.
+  // v22 (sau feedback, đổi lại): gửi xong là XOÁ ô nhập ngay — câu đã gửi
+  // chỉ còn lưu trên bong bóng chat (sentText/history), KHÔNG lưu lại ở ô
+  // nhập nữa dù đúng hay sai.
   const submitTyped = () => {
     const value = typedValue.trim();
     if (!value || phase !== "idle") return;
+    setTypedValue("");
     pickChip(value);
   };
 
