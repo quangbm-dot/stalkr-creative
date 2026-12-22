@@ -41,11 +41,36 @@
   }
 }
 
+.page {
+  min-height: 100%;
+  // Theme "light" chung (AppScreen.module.scss) đang để nền #fff — card
+  // trắng ở đây cần 1 nền xám nhạt phía sau mới nổi lên được (giống iOS
+  // Settings thật), nên tô riêng ở đây thay vì sửa token chung.
+  background: #f2f2f7;
+  padding: 16px;
+}
+
 .card {
   background: #fff;
   border-radius: 16px;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
   overflow: hidden; // clips the last row's border + rounds its corners
+}
+
+// .hintRow/@keyframes hintRowPulse ở trên giữ nguyên (dùng cho stRow nền
+// tối) — bản overlay riêng này chỉ áp cho hàng nằm TRONG .card (nền trắng),
+// màu đậm hơn hẳn mới thấy được trên nền sáng.
+.card .hintRow {
+  animation-name: hintRowPulseLight;
+}
+
+@keyframes hintRowPulseLight {
+  0%, 100% {
+    background: transparent;
+  }
+  50% {
+    background: rgba(255, 204, 0, 0.3);
+  }
 }
 
 .cardGap {
@@ -83,7 +108,10 @@
 
 .sub {
   font-size: 13px;
-  color: var(--ios-text-secondary);
+  // var(--ios-text-secondary) là chữ mờ cho nền TỐI — card ở đây luôn nền
+  // trắng (theme="light" áp riêng cho app này), cần tông chữ phụ của iOS
+  // SÁNG (rgba(60,60,67,.6)) chứ không đọc được token kia trên nền trắng.
+  color: rgba(60, 60, 67, 0.6);
 }
 
 .list {
