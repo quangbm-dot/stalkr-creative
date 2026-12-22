@@ -161,18 +161,6 @@
   font-size: 12px;
 }
 
-.headerIconBtn {
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(47, 143, 224, 0.12);
-  color: var(--meta-accent);
-  flex-shrink: 0;
-}
-
 // QA review (#dev) — lướt câu hỏi/đáp án không cần tìm đúng manh mối thật.
 .devReviewBar {
   flex: 0 0 auto;
@@ -479,35 +467,19 @@
   }
 }
 
-.typedEyeBtn {
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: linear-gradient(135deg, #5fd6d6, var(--meta-accent));
-  color: #fff;
-  font-size: 15px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
-}
-
+// v22: màu vàng/cam giống đúng icon bóng đèn trong ảnh tham khảo (trước là
+// nền trắng/nhạt, lẫn vào thanh — giờ nổi rõ như 1 CTA phụ, không phải nút
+// mờ). Đây giờ là lối vào DUY NHẤT của Reveal Hint (nút mắt trùng chức năng
+// đã bỏ theo yêu cầu, chỉ còn đúng 1 nút gợi ý).
 .typedHintBtn {
   position: relative;
   flex: 0 0 auto;
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1px solid rgba(47, 143, 224, 0.18);
-  background: rgba(255, 255, 255, 0.85);
+  border: none;
+  background: linear-gradient(135deg, #ffd166, #f59e0b);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
   font-size: 16px;
   line-height: 1;
   display: flex;

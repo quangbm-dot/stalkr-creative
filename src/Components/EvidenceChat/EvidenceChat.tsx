@@ -4,7 +4,7 @@ import Confetti from "../Confetti/Confetti";
 import openLinkApp, { trackPlayableEvent } from "../../services/AdController";
 import endLogo from "../../Assets/UI/icon-end-card.webp";
 import Icon from "../Icon/Icon";
-import { iconHeartFilled, iconFolder, iconFlag } from "../../Assets/Icons/icons";
+import { iconHeartFilled } from "../../Assets/Icons/icons";
 import styles from "./EvidenceChat.module.scss";
 
 interface EvidenceChatProps {
@@ -600,20 +600,13 @@ export default function EvidenceChat({
             </span>
           </div>
 
-          {/* v22: hàng icon trang trí cạnh header, theo khung video tham
-              khảo (tym/folder/cờ) — KHÔNG có coin (người dùng yêu cầu bỏ
-              hẳn), KHÔNG có logic thật phía sau (không đổi mạng/lưu/report
-              gì cả), chỉ đứng cho giống khung game của video. */}
+          {/* v22: badge tym trang trí cạnh header, theo khung video tham
+              khảo — KHÔNG có coin (người dùng yêu cầu bỏ hẳn), KHÔNG có
+              logic thật phía sau. Nút folder/cờ đã bỏ — không dùng tới. */}
           <div className={styles.headerIcons} aria-hidden="true">
             <span className={styles.headerHeartPill}>
               <Icon src={iconHeartFilled} size={13} />
               <span>3</span>
-            </span>
-            <span className={styles.headerIconBtn}>
-              <Icon src={iconFolder} size={14} />
-            </span>
-            <span className={styles.headerIconBtn}>
-              <Icon src={iconFlag} size={14} />
             </span>
           </div>
         </div>
@@ -864,18 +857,6 @@ export default function EvidenceChat({
             phím tự bật lên ngay khi câu hỏi vừa hiện. */}
         {round && (
           <div className={styles.typedRow}>
-            {/* v22: nút mắt — mở overlay "Reveal Hint" (đáp án + hướng dẫn),
-                y hệt chức năng nút 💡 cạnh nó, chỉ là lối vào thứ 2 theo
-                đúng khung video (video có cả mắt lẫn bulb ở thanh gõ). */}
-            <button
-              type="button"
-              className={styles.typedEyeBtn}
-              disabled={!questionShown || answeredCorrectly || phase !== "idle"}
-              onClick={openHintOverlay}
-              aria-label="View hint"
-            >
-              👁
-            </button>
             <input
               type="text"
               className={styles.typedInput}
