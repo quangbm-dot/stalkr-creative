@@ -726,11 +726,15 @@ export default function EvidenceChat({
                     </span>
                     <div className={`${styles.replyThem} ${styles.questionBubble}`}>{line}</div>
                   </div>
+                  {/* v22: đổi sang openHintOverlay (mở overlay lớn) thay vì
+                      useHint trực tiếp — showHint giờ không còn render gì
+                      (xem comment ở khối hintBubbleWrap bên dưới), bấm nút
+                      này mà vẫn gọi useHint trơ sẽ như không có phản hồi gì. */}
                   <button
                     type="button"
                     className={styles.hintBtnInline}
-                    onClick={useHint}
-                    disabled={hintUsedThisRound}
+                    onClick={openHintOverlay}
+                    disabled={answeredCorrectly}
                     aria-label="Gợi ý"
                   >
                     💡
@@ -740,8 +744,13 @@ export default function EvidenceChat({
             })}
 
             {/* v20: gợi ý giờ là 1 tin nhắn trong khung chat luôn (nền vàng
-                cam + badge 💡 đè góc), không còn tách ra 1 card riêng. */}
-            {questionShown && showHint && !answeredCorrectly && (
+                cam + badge 💡 đè góc), không còn tách ra 1 card riêng.
+                v22: ẨN bong bóng nhỏ này — overlay "Reveal Hint" (mắt/bulb ở
+                thanh gõ) giờ là nơi DUY NHẤT hiện round.hint, không thì gợi
+                ý hiện trùng lặp 2 chỗ (bong bóng nhỏ trong chat NGOÀI overlay
+                lớn). showHint vẫn được set đúng như cũ (useHint không đổi),
+                chỉ thêm `false &&` ở ĐÂY, dễ bật lại nếu cần. */}
+            {false && questionShown && showHint && !answeredCorrectly && (
               <div className={styles.bubbleRow}>
                 <div className={styles.hintBubbleWrap}>
                   <span className={styles.hintMark}>💡</span>
