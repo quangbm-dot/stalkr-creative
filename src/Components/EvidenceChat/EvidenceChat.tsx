@@ -871,6 +871,20 @@ export default function EvidenceChat({
                 if (e.key === "Enter" && !e.nativeEvent.isComposing) submitTyped();
               }}
             />
+            {/* v22: nút gợi ý cũng có ngay ở ô gõ dưới cùng (giống khung video
+                tham khảo), KHÔNG phải cơ chế gợi ý mới — gọi lại ĐÚNG hàm
+                useHint()/hintUsedThisRound đã có sẵn (nút 💡 cạnh bong bóng
+                câu hỏi phía trên vẫn giữ nguyên y hệt, đây chỉ là lối vào thứ
+                2 tới cùng 1 trạng thái gợi ý). */}
+            <button
+              type="button"
+              className={styles.typedHintBtn}
+              disabled={hintUsedThisRound || !questionShown || answeredCorrectly}
+              onClick={useHint}
+              aria-label="Gợi ý"
+            >
+              💡
+            </button>
             <button
               type="button"
               className={styles.typedSend}
