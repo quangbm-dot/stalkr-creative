@@ -69,6 +69,9 @@
    của .frame, không cần set width bằng tay theo scale*393px nữa, và không
    cần .outer chừa thêm padding riêng (nên không còn làm lệch scale giữa các
    màn — xem comment .outer). */
+// v22 (sau feedback, theo ảnh mẫu): bo tròn góc DƯỚI của dải đen này — phần
+// bị "cắt" lộ ra đúng mép TRÊN bo tròn của nội dung bên dưới (wallpaper/app)
+// đang nằm SẴN phía sau (z-index thấp hơn), không cần đổi gì ở children.
 .aboveBar {
   position: absolute;
   top: 0;
@@ -77,17 +80,23 @@
   height: 96px;
   box-sizing: border-box;
   background: #000;
+  border-radius: 0 0 22px 22px;
   z-index: 3;
 }
 
 // v22: thanh CTA "Open Questions" — xem comment JSX/BottomCtaBar. THAY HẲN
 // cho thanh chat thu gọn cũ (từng portal vào #phone-below-bar, nay đã bỏ).
 // Cố định 56px, luôn đứng yên ở đáy, không phụ thuộc trạng thái câu hỏi.
+// v22 (sau feedback, theo ảnh mẫu): nền đen riêng (trước trong suốt, nút
+// nổi thẳng lên nội dung) + bo tròn góc TRÊN — cùng kỹ thuật với .aboveBar,
+// lộ ra mép DƯỚI bo tròn của nội dung phía sau qua góc bị "cắt".
 .ctaBar {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 56px;
+  background: #000;
+  border-radius: 22px 22px 0 0;
   z-index: 2;
 }
