@@ -98,6 +98,43 @@ function normalizeAnswer(text: string): string {
     .trim();
 }
 
+// v22 (theo yêu cầu người dùng): "gần đúng" cũng tính đúng luôn, cho dễ —
+// gõ tay dễ gõ nhầm/thiếu 1-2 ký tự, bắt phải khớp tuyệt đối (dù đã chuẩn
+// hoá hoa/thường ở trên) vẫn quá khắt khe. So khoảng cách Levenshtein (số ký
+// tự tối thiểu cần sửa/thêm/xoá để biến chuỗi này thành chuỗi kia) sau khi
+// đã chuẩn hoá, ngưỡng co theo độ dài để chuỗi NGẮN không bị khoan dung quá
+// đà (sai 1 ký tự của "Lauren" là chấp nhận được, nhưng sai 1 ký tự của 1 mã
+// PIN 4 số thì có thể đã là 1 số khác hẳn, không nên tính đúng).
+function levenshtein(a: string, b: string): number {
+  const m = a.length;
+  const n = b.length;
+  if (m === 0) return n;
+  if (n === 0) return m;
+  const prev = new Array<number>(n + 1);
+  const curr = new Array<number>(n + 1);
+  for (let j = 0; j <= n; j++) prev[j] = j;
+  for (let i = 1; i <= m; i++) {
+    curr[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+    }
+    for (let j = 0; j <= n; j++) prev[j] = curr[j];
+  }
+  return prev[n];
+}
+
+function isCloseEnough(typed: string, correct: string): boolean {
+  const a = normalizeAnswer(typed);
+  const b = normalizeAnswer(correct);
+  if (a === b) return true;
+  const maxLen = Math.max(a.length, b.length);
+  // Chuỗi quá ngắn (vd 1 số, 1 chữ) — không khoan dung, dễ đổi nghĩa.
+  if (maxLen < 4) return false;
+  const threshold = maxLen <= 7 ? 1 : 2;
+  return levenshtein(a, b) <= threshold;
+}
+
 // v22: overlay "Reveal Hint" hiện VÀI định dạng viết thường/hoa khác nhau
 // của ĐÚNG 1 đáp án thật (round.correct) — không bịa thêm cách nói khác
 // (không có dữ liệu để làm đúng việc đó), chỉ đổi cách viết hoa/thường, nên
@@ -464,6 +501,16 @@ export default function EvidenceChat({
     setPhase("typingMeDots");
     setSentText(null);
 
+    // v22 (theo yêu cầu người dùng): gõ tay GẦN ĐÚNG (isCloseEnough, sai
+    // lệch nhỏ — thiếu/thừa/gõ nhầm 1-2 ký tự) thì tự "sửa lại" thành đúng
+    // chính tả round.correct trước khi hiện ra bong bóng + chấm điểm — không
+    // chỉ ngầm chấp nhận gõ sai mà hiện nguyên văn gõ sai trong khung chat,
+    // trông giống bị lỗi hiển thị. Chip/biến thể Reveal Hint vốn đã gửi
+    // round.correct y nguyên nên isCloseEnough luôn khớp "exact" ở đây,
+    // không bị đổi gì (sent === correct sẵn).
+    const sent =
+      round && isCloseEnough(choice, round.correct) ? round.correct : choice;
+
     dotsTimer.current = setTimeout(() => {
       dotsTimer.current = null;
       setPhase("typingMe");
@@ -471,12 +518,12 @@ export default function EvidenceChat({
       let i = 0;
       typeTimer.current = setInterval(() => {
         i += 1;
-        setSentText(choice.slice(0, i));
-        if (i >= choice.length) {
+        setSentText(sent.slice(0, i));
+        if (i >= sent.length) {
           if (typeTimer.current) clearInterval(typeTimer.current);
           typeTimer.current = null;
           setPhase("sending");
-          setTimeout(() => evaluate(choice), SEND_GAP_MS);
+          setTimeout(() => evaluate(sent), SEND_GAP_MS);
         }
       }, CHIP_TYPE_MS);
     }, TYPING_ME_DOTS_MS);
