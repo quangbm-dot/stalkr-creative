@@ -272,3 +272,14 @@ a {
 [data-bar-active="true"] [class*="appbody"] {
   padding-bottom: 90px;
 }
+
+/* v22: thanh CTA riêng (Download/Open Questions, .ctaBar trong PhoneFrame)
+   LUÔN đứng ở đáy suốt màn phone (data-cta-bar-active, xem App.tsx), cao
+   56px — cộng dồn với padding-bottom ở trên khi .belowBar CŨNG đang hiện
+   (90+56=146px), đè đúng selector ít đặc hiệu hơn ở trên nhờ khai báo sau. */
+[data-cta-bar-active="true"] [class*="appbody"] {
+  padding-bottom: 56px;
+}
+[data-bar-active="true"][data-cta-bar-active="true"] [class*="appbody"] {
+  padding-bottom: 146px;
+}

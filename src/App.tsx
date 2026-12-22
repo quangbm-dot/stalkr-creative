@@ -7,6 +7,7 @@ import CaseIntro from "./Components/CaseIntro/CaseIntro";
 import Intro from "./Components/Intro/Intro";
 import EvidenceBoard from "./Components/EvidenceBoard/EvidenceBoard";
 import TopBar from "./Components/TopBar/TopBar";
+import BottomCtaBar from "./Components/BottomCtaBar/BottomCtaBar";
 import EvidenceChat from "./Components/EvidenceChat/EvidenceChat";
 import EndCard from "./Components/EndCard/EndCard";
 import DevBar from "./Components/DevBar/DevBar";
@@ -164,6 +165,11 @@ function App({ caseData }: { caseData: CaseConfig }) {
       // bị nó che mất đoạn cuối. Đánh dấu ở đây để CSS global (index.css)
       // chừa padding-bottom cho nội dung mọi app khi thanh này đang hiện.
       data-bar-active={stage === "phone" && !chatExpanded}
+      // v22: thanh CTA riêng (Download/Open Questions) LUÔN đứng ở đáy suốt
+      // màn phone (không tắt theo chatExpanded như .belowBar) — chừa thêm
+      // padding riêng, cộng dồn với data-bar-active ở trên khi cả 2 cùng
+      // hiện (xem index.css).
+      data-cta-bar-active={stage === "phone"}
     >
     <PhoneFrame
       showBelowBar={stage === "phone" && !chatExpanded}
@@ -177,6 +183,7 @@ function App({ caseData }: { caseData: CaseConfig }) {
           />
         ) : undefined
       }
+      ctaBar={stage === "phone" ? <BottomCtaBar onOpenQuestions={() => setChatExpanded(true)} /> : undefined}
     >
       {stage === "caseIntro" && (
         <CaseIntro

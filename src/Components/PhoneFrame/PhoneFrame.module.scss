@@ -102,3 +102,21 @@
   /* Đây chính là mép trên của popup câu hỏi (EvidenceChat .sheet) hiện he
      hé lên — không phải 1 thanh riêng nổi trên nền đen. */
 }
+
+// v22: khi có .ctaBar (xem dưới), .belowBar bị đẩy lên nhường chỗ — đứng
+// NGAY TRÊN .ctaBar thay vì ở sát đáy màn hình, 2 thanh không đè lên nhau.
+.belowBarLifted {
+  bottom: 56px;
+}
+
+// v22: thanh CTA riêng (Download/Open Questions) — xem comment JSX/
+// BottomCtaBar. Cố định 56px, LUÔN đứng yên ở đáy bất kể .belowBar đang
+// 0 hay 90px (không phụ thuộc trạng thái câu hỏi).
+.ctaBar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  z-index: 2;
+}

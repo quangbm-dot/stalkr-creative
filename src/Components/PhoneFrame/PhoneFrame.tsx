@@ -19,6 +19,11 @@ interface PhoneFrameProps {
    * scale), không phải sibling riêng của .outer nữa — xem comment .frame
    * bên dưới để biết lý do. */
   aboveBar?: ReactNode;
+  /** v22: thanh CTA riêng (Download/Open Questions), cố định ở đáy, ĐỨNG
+   * TRÊN .belowBar (không thay cho .bar thu gọn của EvidenceChat — đó vẫn
+   * portal vào #phone-below-bar như cũ, chỉ bị đẩy lên nhường chỗ cho thanh
+   * này). Chỉ màn phone truyền prop này (xem App.tsx). */
+  ctaBar?: ReactNode;
 }
 
 // Canvas thiết kế cố định (iPhone 14/15 logical size) — mọi component bên
@@ -33,6 +38,7 @@ export default function PhoneFrame({
   showBelowBar = false,
   statusBarDark = true,
   aboveBar,
+  ctaBar,
 }: PhoneFrameProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -84,8 +90,9 @@ export default function PhoneFrame({
                 393x852), tự ăn theo transform:scale() của .frame, không
                 cần tính tay nữa. */}
             {aboveBar && <div className={styles.aboveBar}>{aboveBar}</div>}
+            {ctaBar && <div className={styles.ctaBar}>{ctaBar}</div>}
             <div
-              className={`${styles.belowBar} ${showBelowBar ? styles.belowBarActive : ""}`}
+              className={`${styles.belowBar} ${showBelowBar ? styles.belowBarActive : ""} ${ctaBar ? styles.belowBarLifted : ""}`}
               id="phone-below-bar"
             />
           </div>
