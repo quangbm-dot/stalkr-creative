@@ -39,8 +39,11 @@
 // (data-hand="bar"), không cần sửa gì ở đó, tên class giữ nguyên như bản cũ.
 .barHint {
   position: absolute;
-  top: -18px;
-  right: 4px;
+  // v22 (fix): top:-18px thả tay lơ lửng hẳn phía trên, không chạm vào nút
+  // — đổi để đầu ngón tay chạm đúng mép trên nút (viền trong suốt quanh
+  // glyph emoji khá dày nên phải kéo xuống nhiều hơn tưởng).
+  top: -2px;
+  right: 14px;
   font-size: 28px;
   pointer-events: none;
   z-index: 10;
