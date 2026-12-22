@@ -1031,9 +1031,10 @@ export default function EvidenceChat({
               aria-label="Hint"
             >
               💡
-              {!hintUsedThisRound && hintUsesLeft > 0 && (
-                <span className={styles.typedHintBadge}>{hintUsesLeft}</span>
-              )}
+              {/* v22 (fix theo feedback): badge vẫn hiện số ngân sách tổng
+                  dù nút đang khoá (đã dùng) ở câu này — chỉ ẩn khi
+                  hintUsesLeft = 0 thật sự (hết sạch ngân sách). */}
+              {hintUsesLeft > 0 && <span className={styles.typedHintBadge}>{hintUsesLeft}</span>}
             </button>
             <button
               type="button"
