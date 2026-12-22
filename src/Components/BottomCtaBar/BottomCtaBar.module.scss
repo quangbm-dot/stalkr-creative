@@ -12,6 +12,7 @@
 }
 
 .openQuestions {
+  position: relative;
   width: 100%;
   height: 42px;
   border: none;
@@ -31,4 +32,28 @@
   // EvidenceChat .typedSend) — nhận diện "hành động chính, mở ra thêm".
   background: linear-gradient(135deg, var(--grad-3), var(--grad-2));
   box-shadow: 0 4px 14px rgba(20, 93, 160, 0.4);
+}
+
+// v22: bàn tay trỏ "đã tìm ra manh mối, bấm vào đây để trả lời" — xem
+// comment props. index.css điều khiển ẩn/hiện qua [class*="barHint"]
+// (data-hand="bar"), không cần sửa gì ở đó, tên class giữ nguyên như bản cũ.
+.barHint {
+  position: absolute;
+  top: -18px;
+  right: 4px;
+  font-size: 28px;
+  pointer-events: none;
+  z-index: 10;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  animation: barHintTap 1s ease-in-out infinite;
+  transform-origin: bottom right;
+}
+
+@keyframes barHintTap {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  50% {
+    transform: translate(-3px, 3px);
+  }
 }

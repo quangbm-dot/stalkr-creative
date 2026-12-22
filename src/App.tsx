@@ -176,7 +176,14 @@ function App({ caseData }: { caseData: CaseConfig }) {
           />
         ) : undefined
       }
-      ctaBar={stage === "phone" ? <BottomCtaBar onOpenQuestions={() => setChatExpanded(true)} /> : undefined}
+      ctaBar={
+        stage === "phone" ? (
+          <BottomCtaBar
+            onOpenQuestions={() => setChatExpanded(true)}
+            showFoundHint={activeHand === "bar"}
+          />
+        ) : undefined
+      }
     >
       {stage === "caseIntro" && (
         <CaseIntro
