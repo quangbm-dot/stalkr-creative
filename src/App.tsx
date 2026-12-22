@@ -184,6 +184,7 @@ function App({ caseData }: { caseData: CaseConfig }) {
           />
         ) : undefined
       }
+      roundedWindow={stage === "phone" && !openApp}
     >
       {stage === "caseIntro" && (
         <CaseIntro

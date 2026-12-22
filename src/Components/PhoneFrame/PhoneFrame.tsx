@@ -19,6 +19,12 @@ interface PhoneFrameProps {
    * HẲN cho thanh chat thu gọn cũ của EvidenceChat (từng portal vào
    * #phone-below-bar, nay đã bỏ). Chỉ màn phone truyền prop này. */
   ctaBar?: ReactNode;
+  /** v22 (sau feedback): bo góc "cửa sổ màn hình" (xem .bezelMask) CHỈ bật
+   * ở đúng Home (App.tsx: stage==="phone" && !openApp) — mini app (Settings,
+   * Mail...) có header riêng (nút back/title) nằm sát góc trên, đứng y hệt
+   * toạ độ canvas đầy đủ cũ, lỡ bật ở đó sẽ bị khoét góc che mất 1 phần
+   * header (bug đã gặp). Mặc định false, không bo gì cả. */
+  roundedWindow?: boolean;
 }
 
 // Canvas thiết kế cố định (iPhone 14/15 logical size) — mọi component bên
@@ -33,6 +39,7 @@ export default function PhoneFrame({
   statusBarDark = true,
   aboveBar,
   ctaBar,
+  roundedWindow = false,
 }: PhoneFrameProps) {
   const outerRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -86,9 +93,10 @@ export default function PhoneFrame({
             {aboveBar && <div className={styles.aboveBar}>{aboveBar}</div>}
             {ctaBar && <div className={styles.ctaBar}>{ctaBar}</div>}
             {/* v22 (sau feedback): "màn hình" bo góc trên/dưới + có gap đen
-                thật quanh nó, giống ảnh mẫu — xem comment .bezelMask ở SCSS.
-                Chỉ hiện khi có cả 2 dải đen (đúng màn phone, xem App.tsx). */}
-            {aboveBar && ctaBar && <div className={styles.bezelMask} />}
+                thật quanh nó, giống ảnh mẫu — xem comment .bezelMask ở SCSS
+                và comment prop roundedWindow. CHỈ bật ở Home, không bật ở
+                mini app (header mini app bị khoét góc che mất nếu bật). */}
+            {roundedWindow && <div className={styles.bezelMask} />}
           </div>
         </div>
       </div>
