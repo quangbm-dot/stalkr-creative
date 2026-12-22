@@ -98,6 +98,26 @@ function normalizeAnswer(text: string): string {
     .replace(/^["'.,!?]+|["'.,!?]+$/g, "")
     .trim();
 }
+
+// v22: overlay "Reveal Hint" hiện VÀI định dạng viết thường/hoa khác nhau
+// của ĐÚNG 1 đáp án thật (round.correct) — không bịa thêm cách nói khác
+// (không có dữ liệu để làm đúng việc đó), chỉ đổi cách viết hoa/thường, nên
+// bấm gửi biến thể nào cũng khớp y hệt qua normalizeAnswer() ở trên, không
+// có rủi ro 1 biến thể lại bị tính sai. Loại trùng, tối đa 4 dòng — nhiều
+// đáp án (vd "$340", "6 months") không có đủ chữ cái để tạo ra 4 biến thể
+// khác nhau, lúc đó chỉ hiện bấy nhiêu dòng thật sự khác nhau, không đệm
+// thêm cho đủ 4.
+function answerFormatVariants(correct: string): string[] {
+  const title = correct.replace(/\S+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
+  const sentence = correct.length ? correct[0].toUpperCase() + correct.slice(1).toLowerCase() : correct;
+  const candidates = [correct, correct.toLowerCase(), correct.toUpperCase(), title, sentence];
+  const out: string[] = [];
+  for (const c of candidates) {
+    if (!out.includes(c)) out.push(c);
+    if (out.length === 4) break;
+  }
+  return out;
+}
 // v20: 1 số case viết round.prompt thành 1 khối dài liền (không có "\n" tách
 // dòng thủ công, vd câu Q1 của nhiều case) — khi đó promptLines chỉ có ĐÚNG
 // 1 "dòng" rất dài, hiện "..." xong là cả khối chữ dài bật ra 1 lúc, mất hẳn
@@ -981,29 +1001,34 @@ export default function EvidenceChat({
                 <span className={styles.hintHowLabel}>How to find it</span>
                 <p className={styles.hintHowText}>{round.hint}</p>
               </div>
-              {/* v22 (sau review): CHỈ hiện round.correct — round.choices còn
-                  gồm cả các đáp án NHIỄU (decoys) để làm chip sai trước đây,
-                  hiện hết dưới nhãn "Correct answer" sẽ nói dối người chơi
-                  (bấm vào vẫn bị báo sai). Không cần dữ liệu case mới: chỉ
-                  đổi list hiện ra, round.correct đã có sẵn. */}
+              {/* v22 (sau review + feedback): CHỈ hiện biến thể của ĐÚNG
+                  round.correct (round.choices còn gồm cả đáp án NHIỄU/decoy
+                  để làm chip sai trước đây, hiện hết dưới nhãn "đúng" sẽ nói
+                  dối người chơi — bấm vào vẫn báo sai). Hiện vài CÁCH VIẾT
+                  hoa/thường khác nhau của cùng 1 đáp án (answerFormatVariants)
+                  để giống khung video tham khảo (nhiều dòng "đáp án đúng")
+                  mà không cần bịa thêm dữ liệu case mới — gửi biến thể nào
+                  cũng khớp y hệt vì evaluate() đã so khớp chuẩn hoá. */}
               <div className={styles.hintAnswersHead}>
-                <span>Correct answer</span>
+                <span>Correct answers</span>
                 <span>Tap to send</span>
               </div>
-              <div className={styles.hintAnswerRow}>
-                <span>{round.correct}</span>
-                <button
-                  type="button"
-                  className={styles.hintAnswerSend}
-                  disabled={phase !== "idle"}
-                  onClick={() => {
-                    setShowHintOverlay(false);
-                    pickChip(round.correct);
-                  }}
-                >
-                  ➤ Send
-                </button>
-              </div>
+              {answerFormatVariants(round.correct).map((c) => (
+                <div key={c} className={styles.hintAnswerRow}>
+                  <span>{c}</span>
+                  <button
+                    type="button"
+                    className={styles.hintAnswerSend}
+                    disabled={phase !== "idle"}
+                    onClick={() => {
+                      setShowHintOverlay(false);
+                      pickChip(c);
+                    }}
+                  >
+                    ➤ Send
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
         )}
