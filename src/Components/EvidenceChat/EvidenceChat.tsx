@@ -197,11 +197,18 @@ const CHIP_REVEAL_STAGGER_MS = 160;
 // chipsRevealed theo, không thì nó vẫn chạy nền + kéo .log tự scroll xuống
 // đáy mỗi tick dù không có gì đổi trên màn hình (review bắt được).
 const CHIPS_HIDDEN = true;
-// v22 (fix theo feedback): hint là ngân sách DÙNG CHUNG cho CẢ CASE — tổng
-// cộng 3 lần, không phải 3 lần MỖI câu hỏi. Dùng ở câu nào mất câu đó,
-// không hồi lại khi sang câu mới (xem resetForRound — không còn dòng reset
-// hintUsesLeft nữa).
+// v22 (fix theo feedback, bản cuối): 2 cơ chế gợi ý TÁCH RIÊNG hoàn toàn,
+// không dùng chung ngân sách:
+// - 💡 hint (bong bóng vàng nhỏ): mỗi CÂU chỉ dùng được 1 lần (dùng xong
+//   khoá luôn tới câu đó, câu khác lại dùng được) — NGOÀI RA còn 1 ngân
+//   sách tổng HINT_BUDGET_TOTAL lần cho CẢ case (dùng ở câu nào mất câu đó,
+//   không hồi lại); hết ngân sách tổng thì bấm (ở câu MỚI, chưa khoá) sẽ ra
+//   thẳng link store thay vì hiện gợi ý.
+// - 👁 Reveal Hint (overlay 4 đáp án): không khoá theo câu, chỉ có ngân
+//   sách tổng REVEAL_BUDGET_TOTAL lần cho cả case; hết thì bấm tiếp ra
+//   thẳng link store.
 const HINT_BUDGET_TOTAL = 3;
+const REVEAL_BUDGET_TOTAL = 2;
 
 /**
  * v10: clone y hệt popup câu hỏi của V8 — 1 "thẻ câu hỏi" tĩnh (không phải
@@ -223,10 +230,18 @@ export default function EvidenceChat({
   // mối trong phone — chỉ hiện khi URL có #dev (cùng điều kiện với DevBar).
   const [devReview] = useState(() => /dev/.test(location.hash));
   const [roundIndex, setRoundIndex] = useState(0);
-  // v22 (fix): ngân sách hint DÙNG CHUNG cho cả case (HINT_BUDGET_TOTAL = 3
-  // lần tổng, không phải 3 lần/câu) — state này KHÔNG bị reset trong
-  // resetForRound() nữa, giảm dần vĩnh viễn qua các round.
+  // v22 (fix): ngân sách 💡 hint DÙNG CHUNG cho cả case (3 lần tổng) —
+  // KHÔNG bị reset trong resetForRound(), giảm dần vĩnh viễn qua các round.
+  // Hết ngân sách này thì useHint() sẽ ra link store thay vì hiện gợi ý.
   const [hintUsesLeft, setHintUsesLeft] = useState(HINT_BUDGET_TOTAL);
+  // v22: KHOÁ RIÊNG theo từng câu — mỗi câu chỉ dùng 💡 được 1 lần, dùng
+  // rồi thì khoá tới hết câu đó (nút disabled), sang câu mới reset lại
+  // false (xem resetForRound). Độc lập với hintUsesLeft ở trên.
+  const [hintUsedThisRound, setHintUsedThisRound] = useState(false);
+  // v22: ngân sách 👁 Reveal Hint — TÁCH RIÊNG hoàn toàn khỏi 💡 hint, chỉ
+  // có tổng REVEAL_BUDGET_TOTAL lần cho cả case, không khoá theo câu, không
+  // hồi lại khi sang round mới.
+  const [revealUsesLeft, setRevealUsesLeft] = useState(REVEAL_BUDGET_TOTAL);
   const [showHint, setShowHint] = useState(false);
   // v22: overlay "Reveal Hint" toàn màn (mắt/bulb ở thanh gõ mở ra) — gộp
   // lại ĐÚNG nội dung đã có (round.hint, round.choices) vào 1 khung lớn dễ
@@ -349,10 +364,11 @@ export default function EvidenceChat({
   // roundIndex mới và mọi state dọn dẹp luôn xuất hiện CÙNG 1 khung hình.
   const resetForRound = () => {
     setShowHint(false);
-    // v22 (fix theo feedback): hint là ngân sách DÙNG CHUNG cho cả case (3
-    // lần tổng, dùng câu nào mất câu đó) — KHÔNG hồi lại mỗi round nữa,
-    // nên bỏ hẳn dòng reset ở đây (hintUsesLeft chỉ còn được set lúc khai
-    // báo state, giảm dần vĩnh viễn qua useHint()).
+    // v22 (fix theo feedback): hintUsesLeft (ngân sách TỔNG 💡 hint) và
+    // revealUsesLeft (ngân sách TỔNG 👁 reveal) KHÔNG reset ở đây nữa — cả
+    // 2 dùng chung cho cả case, giảm dần vĩnh viễn. Chỉ có khoá-theo-câu
+    // của 💡 hint (hintUsedThisRound) là reset mỗi round, cho dùng lại.
+    setHintUsedThisRound(false);
     setPhase("idle");
     setSentText(null);
     setWrongAttempts(0);
@@ -570,18 +586,30 @@ export default function EvidenceChat({
     if (dotsTimer.current) clearTimeout(dotsTimer.current);
   }, []);
 
+  // v22 (fix theo feedback): mỗi câu chỉ dùng 💡 được 1 lần (hintUsedThisRound
+  // khoá lại tới hết câu này) — NGOÀI RA còn ngân sách TỔNG hintUsesLeft cho
+  // cả case; hết ngân sách tổng thì bấm (ở câu MỚI, chưa khoá) ra thẳng
+  // link store thay vì hiện gợi ý.
   const useHint = () => {
-    if (hintUsesLeft <= 0) return;
+    if (hintUsedThisRound) return;
+    if (hintUsesLeft <= 0) {
+      openLinkApp();
+      return;
+    }
     setHintUsesLeft((n) => n - 1);
+    setHintUsedThisRound(true);
     setShowHint(true);
   };
 
-  // v22: mắt/bulb ở thanh gõ — lần đầu bấm thì "dùng" gợi ý y hệt useHint()
-  // ở trên (vẫn chỉ tính dùng 1 lần/câu, không đổi kinh tế gợi ý), những lần
-  // bấm SAU (đã dùng rồi) chỉ mở lại overlay để xem/gửi lại, không dùng
-  // thêm lượt nào nữa.
+  // v22 (fix theo feedback): 👁 Reveal Hint TÁCH RIÊNG hoàn toàn khỏi 💡
+  // hint — không khoá theo câu, chỉ có ngân sách TỔNG revealUsesLeft cho cả
+  // case; hết thì bấm tiếp ra thẳng link store thay vì mở overlay.
   const openHintOverlay = () => {
-    useHint();
+    if (revealUsesLeft <= 0) {
+      openLinkApp();
+      return;
+    }
+    setRevealUsesLeft((n) => n - 1);
     setShowHintOverlay(true);
   };
 
@@ -970,6 +998,7 @@ export default function EvidenceChat({
               aria-label="View hint"
             >
               👁
+              {revealUsesLeft > 0 && <span className={styles.typedHintBadge}>{revealUsesLeft}</span>}
             </button>
             <input
               type="text"
@@ -993,12 +1022,18 @@ export default function EvidenceChat({
             <button
               type="button"
               className={styles.typedHintBtn}
-              disabled={!questionShown || answeredCorrectly || phase !== "idle"}
+              // v22 (fix): hintUsedThisRound khoá nút tới hết câu này (đã
+              // dùng 1 lần rồi) — KHÔNG disable vì hintUsesLeft<=0 (ngân
+              // sách tổng hết nhưng câu này còn mới), để vẫn bấm được và
+              // rơi vào nhánh ra link store trong useHint().
+              disabled={hintUsedThisRound || !questionShown || answeredCorrectly || phase !== "idle"}
               onClick={useHint}
               aria-label="Hint"
             >
               💡
-              {hintUsesLeft > 0 && <span className={styles.typedHintBadge}>{hintUsesLeft}</span>}
+              {!hintUsedThisRound && hintUsesLeft > 0 && (
+                <span className={styles.typedHintBadge}>{hintUsesLeft}</span>
+              )}
             </button>
             <button
               type="button"
