@@ -523,6 +523,10 @@ export default function Intro({ caseData, onDone, onCinemaModeChange }: IntroPro
           <div className={styles.header}>
             <img className={styles.headerAvatar} src={caseData.client.avatar} alt="" />
             <span className={styles.headerName}>{caseData.client.name}</span>
+            {/* v22: subtitle + mốc ngày chung chung (không lấy từ data case) —
+                khớp khung chat trong video tham khảo. */}
+            <span className={styles.headerSubtitle}>Needs your help</span>
+            <span className={styles.headerBadge}>Today</span>
           </div>
 
           {logEntries.map(({ s, idx }) => {

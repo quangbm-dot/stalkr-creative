@@ -5,7 +5,15 @@
   flex-direction: column;
   // Chừa chỗ cho StatusBar giả (9:41/sóng/pin, cao 30px) vẽ đè lên trên.
   padding: 44px 16px 10px;
-  background: linear-gradient(180deg, #bfe0f5 0%, #dff0fb 40%, #ffffff 100%);
+  // v22: nền sáng gần trắng rắc "sao" lấp lánh nhạt (theo video tham khảo)
+  // thay cho gradient xanh dương cũ — 2 lớp dot pattern rẻ tiền, không cần
+  // ảnh: 1 lớp to thưa làm "ngôi sao", 1 lớp nhỏ dày làm "hạt bụi sao".
+  background-color: #f4f8fc;
+  background-image:
+    radial-gradient(circle, rgba(130, 170, 220, 0.5) 1.6px, transparent 1.8px),
+    radial-gradient(circle, rgba(130, 170, 220, 0.3) 1px, transparent 1.2px);
+  background-size: 64px 64px, 28px 28px;
+  background-position: 0 0, 14px 20px;
   font-family: var(--font-sans);
 }
 
@@ -75,8 +83,27 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 6px 0 14px;
+  gap: 4px;
+  // v22: thêm subtitle + badge "Today" bên dưới tên — nới đáy ra 20px
+  // (trước 14px) để không dính sát bong bóng chat đầu tiên.
+  padding: 6px 0 20px;
+}
+
+.headerSubtitle {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: rgba(28, 43, 58, 0.5);
+}
+
+.headerBadge {
+  margin-top: 6px;
+  padding: 3px 12px;
+  border-radius: 10px;
+  background: rgba(28, 43, 58, 0.08);
+  color: rgba(28, 43, 58, 0.5);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .headerAvatar {
@@ -89,8 +116,9 @@
 }
 
 .headerName {
-  font-family: var(--font-serif);
-  font-style: italic;
+  // v22: sans đậm không nghiêng (trước serif in nghiêng) — khớp kiểu chữ
+  // tên trong video tham khảo.
+  font-family: var(--font-sans);
   font-weight: 800;
   font-size: 24px;
   color: #0b1f3a;
@@ -116,8 +144,10 @@
   max-width: 84%;
   padding: 11px 16px;
   border-radius: 18px 18px 18px 4px;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  // v22: nền ĐẶC màu xanh-xám nhạt (trước trắng mờ 85% — mờ trên nền
+  // gradient xanh cũ, nhưng gần như vô hình trên nền trắng mới của .stage).
+  background: #dde7f7;
+  border: none;
   color: #1c2b3a;
   font-size: 14px;
   line-height: 1.4;
@@ -130,7 +160,7 @@
 .bubbleMe {
   align-self: flex-end;
   border-radius: 18px 18px 4px 18px;
-  background: #5aace8;
+  background: #2f6fed;
   border: none;
   color: #fff;
 }
@@ -329,9 +359,12 @@
   gap: 6px;
   // Nút cuối (mở điện thoại) phải khác hẳn 2 nút lựa chọn phía trên — nền
   // trắng dễ bị nhầm là thêm 1 lựa chọn nữa thay vì nút xác nhận.
-  background: linear-gradient(135deg, #fb7185, #e11d48);
+  // v22: xanh dương (trước hồng-đỏ) — khớp nút CTA cuối trong video tham
+  // khảo; dùng lại đúng cặp token --grad-2/--grad-3 mà .cta bên dưới
+  // cũng đang dùng, không bịa màu mới.
+  background: linear-gradient(135deg, var(--grad-3), var(--grad-2));
   color: #fff;
-  box-shadow: 0 10px 24px rgba(225, 29, 72, 0.4);
+  box-shadow: 0 10px 24px rgba(20, 93, 160, 0.4);
 }
 
 .choiceHint {
