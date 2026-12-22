@@ -323,7 +323,10 @@ export default function EvidenceChat({
       logRef.current?.scrollTo({ top: logRef.current.scrollHeight, behavior: "smooth" });
     });
     return () => cancelAnimationFrame(raf);
-  }, [expanded, roundIndex, scrollKey, lineIndex, lineGap, chipsRevealed, history.length]);
+    // v22 (fix): thiếu showHint trong dependency — bấm 💡 hiện bong bóng
+    // hint vàng (thêm hẳn 1 khối mới bên dưới câu hỏi) nhưng khung chat
+    // không tự cuộn xuống, hint bị khuất phải tự kéo tay mới thấy.
+  }, [expanded, roundIndex, scrollKey, lineIndex, lineGap, chipsRevealed, history.length, showHint]);
 
   // v20: TRƯỚC đây việc "dọn dẹp" khi sang round mới (showHint/phase/
   // sentText/lineIndex/...) nằm trong 1 useEffect phụ thuộc [roundIndex] —
