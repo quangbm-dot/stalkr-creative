@@ -4,6 +4,8 @@ import type { CaseConfig } from "../../types/case";
 import Confetti from "../Confetti/Confetti";
 import openLinkApp, { trackPlayableEvent } from "../../services/AdController";
 import endLogo from "../../Assets/UI/icon-end-card.webp";
+import Icon from "../Icon/Icon";
+import { iconHeartFilled, iconFolder, iconFlag } from "../../Assets/Icons/icons";
 import styles from "./EvidenceChat.module.scss";
 
 interface EvidenceChatProps {
@@ -582,6 +584,23 @@ export default function EvidenceChat({
             {round && <span className={styles.headerName}>{round.informant.name}</span>}
             <span className={styles.headerSubtitle}>
               Question {roundIndex + 1}/{caseData.evidenceTotal}
+            </span>
+          </div>
+
+          {/* v22: hàng icon trang trí cạnh header, theo khung video tham
+              khảo (tym/folder/cờ) — KHÔNG có coin (người dùng yêu cầu bỏ
+              hẳn), KHÔNG có logic thật phía sau (không đổi mạng/lưu/report
+              gì cả), chỉ đứng cho giống khung game của video. */}
+          <div className={styles.headerIcons}>
+            <span className={styles.headerHeartPill}>
+              <Icon src={iconHeartFilled} size={13} />
+              <span>3</span>
+            </span>
+            <span className={styles.headerIconBtn}>
+              <Icon src={iconFolder} size={14} />
+            </span>
+            <span className={styles.headerIconBtn}>
+              <Icon src={iconFlag} size={14} />
             </span>
           </div>
         </div>

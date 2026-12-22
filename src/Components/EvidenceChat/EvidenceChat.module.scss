@@ -138,6 +138,41 @@
   font-size: 11.5px;
 }
 
+// v22: hàng icon trang trí (tym/folder/cờ) cạnh header — xem comment JSX,
+// không có logic thật phía sau, chỉ đứng cho giống khung game của video.
+.headerIcons {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.headerHeartPill {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 13px;
+  background: var(--ios-red);
+  color: #fff;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.headerIconBtn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(47, 143, 224, 0.12);
+  color: var(--meta-accent);
+  flex-shrink: 0;
+}
+
 // QA review (#dev) — lướt câu hỏi/đáp án không cần tìm đúng manh mối thật.
 .devReviewBar {
   flex: 0 0 auto;
