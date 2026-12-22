@@ -22,7 +22,11 @@ function App({ caseData }: { caseData: CaseConfig }) {
   // v21: mở màn "bảng chứng cứ" (ảnh tĩnh + zoom + nút Check Now) TRƯỚC
   // Intro, cho mọi case — không phụ thuộc dữ liệu hire của case nữa (ảnh
   // dùng chung, không ghép từ case).
-  const [stage, setStage] = useState<Stage>("board");
+  // v22: mở lại "Intro" (chat ngắn từ số lạ + 2 lựa chọn cuối) làm màn đầu
+  // tiên, thay cho "EvidenceBoard" (ảnh bàn gỗ + nút Check Now) mà v21 từng
+  // thay vào chỗ này — theo đúng flow mẫu video tham khảo (chat mở màn,
+  // không có bước hỏi tên người chơi).
+  const [stage, setStage] = useState<Stage>("intro");
   const [openApp, setOpenApp] = useState<AppKey | null>(null);
   // Đáp án bị khoá (🔒) cho tới khi người chơi CHẠM đúng dòng/thẻ chứa manh
   // mối bên trong hintApp của câu hiện tại (hoặc mở app, nếu câu đó không có
