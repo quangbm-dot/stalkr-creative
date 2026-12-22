@@ -731,7 +731,13 @@ export default function EvidenceChat({
                 unmount đột ngột) đúng MỖI đáp án đó — các đáp án còn lại vẫn
                 đứng yên, chọn tiếp được ngay, không phải chờ cả khối ẩn/hiện
                 lại như trước. */}
-            {questionShown && !answeredCorrectly && (
+            {/* v22: ẩn khối chip gợi ý — ô "Your Answer..." giờ luôn hiện
+                sẵn nên không cần hiện cả 2 cùng lúc nữa (theo đúng ý người
+                dùng, và đúng khung chỉ-có-ô-gõ của video tham khảo). Giữ
+                nguyên code/logic chip bên dưới (chỉ thêm `false &&`) — dễ
+                bật lại nếu sau này cần, không xoá hẳn pipeline đang hoạt
+                động tốt. */}
+            {false && questionShown && !answeredCorrectly && (
               <div className={styles.choices}>
                 {round.choices.slice(0, chipsRevealed).map((c, i) => {
                   const isWrongFlash = (phase === "wrongShown" || phase === "wrongReplying") && sentText === c;
