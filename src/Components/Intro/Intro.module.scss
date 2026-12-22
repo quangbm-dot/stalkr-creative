@@ -305,7 +305,7 @@
   position: relative;
   width: 100%;
   padding: 16px 18px;
-  border-radius: 22px;
+  border-radius: var(--btn-radius-pill);
   border: none;
   background: #fff;
   color: #2f8fe0;

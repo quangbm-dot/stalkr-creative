@@ -79,6 +79,9 @@
   --app-icon-radius: 16px;
   --app-icon-size: 69px;
 
+  /* Hình dạng nút CTA — bo tròn hết cỡ (pill), theo quy tắc nút của stalk-game */
+  --btn-radius-pill: 999px;
+
   /* Liquid glass — dùng cho dock/appbar/card/popup/nút nổi trên nền tối hoặc sáng */
   --glass-blur: blur(22px) saturate(180%);
   --glass-bg-on-dark: rgba(255, 255, 255, 0.12);
