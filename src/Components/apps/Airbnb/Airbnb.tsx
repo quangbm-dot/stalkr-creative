@@ -1,5 +1,7 @@
 import type { CaseConfig } from "../../../types/case";
 import AppScreen from "../../PhoneFrame/AppScreen";
+import Icon from "../../Icon/Icon";
+import { iconHeartOutline } from "../../../Assets/Icons/icons";
 import styles from "./Airbnb.module.scss";
 
 interface AirbnbProps {
@@ -28,7 +30,9 @@ export default function Airbnb({ caseData, onBack, hintTargetId, onFoundClue }: 
             >
               <div className={styles.imageWrap}>
                 <img className={styles.image} src={l.img} alt={l.title} />
-                <span className={styles.heart}>♡</span>
+                <span className={styles.heart}>
+                  <Icon src={iconHeartOutline} size={18} />
+                </span>
               </div>
               <div className={styles.row}>
                 <span className={styles.title}>{l.title}</span>
