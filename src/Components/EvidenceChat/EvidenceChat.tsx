@@ -161,6 +161,10 @@ export default function EvidenceChat({
   // Không giới hạn tổng số gợi ý, nhưng mỗi câu chỉ dùng 1 lần (chống spam).
   const [hintUsedThisRound, setHintUsedThisRound] = useState(false);
   const [showHint, setShowHint] = useState(false);
+  // v22: overlay "Reveal Hint" toàn màn (mắt/bulb ở thanh gõ mở ra) — gộp
+  // lại ĐÚNG nội dung đã có (round.hint, round.choices) vào 1 khung lớn dễ
+  // đọc hơn, theo khung video tham khảo, KHÔNG phải dữ liệu/cơ chế mới.
+  const [showHintOverlay, setShowHintOverlay] = useState(false);
   // v20: xem định nghĩa Phase ở trên — bước hiện tại của mô phỏng chat.
   const [phase, setPhase] = useState<Phase>("idle");
   // Nội dung bong bóng "mình" đang hiện — null khi idle, "" rồi chạy dần
@@ -288,6 +292,7 @@ export default function EvidenceChat({
     // v22: dọn luôn bản nháp đang gõ dở — không thì câu mới hiện ra vẫn còn
     // chữ của câu TRƯỚC trong ô nhập, lỡ tay Enter là gửi nhầm đáp án cũ.
     setTypedValue("");
+    setShowHintOverlay(false);
     if (typeTimer.current) clearInterval(typeTimer.current);
     if (dotsTimer.current) clearTimeout(dotsTimer.current);
   };
@@ -477,6 +482,15 @@ export default function EvidenceChat({
     if (hintUsedThisRound) return;
     setHintUsedThisRound(true);
     setShowHint(true);
+  };
+
+  // v22: mắt/bulb ở thanh gõ — lần đầu bấm thì "dùng" gợi ý y hệt useHint()
+  // ở trên (vẫn chỉ tính dùng 1 lần/câu, không đổi kinh tế gợi ý), những lần
+  // bấm SAU (đã dùng rồi) chỉ mở lại overlay để xem/gửi lại, không dùng
+  // thêm lượt nào nữa.
+  const openHintOverlay = () => {
+    useHint();
+    setShowHintOverlay(true);
   };
 
   // QA review (#dev): lướt qua mọi câu hỏi/đáp án trong case mà không cần
@@ -855,6 +869,18 @@ export default function EvidenceChat({
             phím tự bật lên ngay khi câu hỏi vừa hiện. */}
         {round && (
           <div className={styles.typedRow}>
+            {/* v22: nút mắt — mở overlay "Reveal Hint" (đáp án + hướng dẫn),
+                y hệt chức năng nút 💡 cạnh nó, chỉ là lối vào thứ 2 theo
+                đúng khung video (video có cả mắt lẫn bulb ở thanh gõ). */}
+            <button
+              type="button"
+              className={styles.typedEyeBtn}
+              disabled={!questionShown || answeredCorrectly}
+              onClick={openHintOverlay}
+              aria-label="Xem gợi ý"
+            >
+              👁
+            </button>
             <input
               type="text"
               className={styles.typedInput}
@@ -871,19 +897,21 @@ export default function EvidenceChat({
                 if (e.key === "Enter" && !e.nativeEvent.isComposing) submitTyped();
               }}
             />
-            {/* v22: nút gợi ý cũng có ngay ở ô gõ dưới cùng (giống khung video
-                tham khảo), KHÔNG phải cơ chế gợi ý mới — gọi lại ĐÚNG hàm
-                useHint()/hintUsedThisRound đã có sẵn (nút 💡 cạnh bong bóng
-                câu hỏi phía trên vẫn giữ nguyên y hệt, đây chỉ là lối vào thứ
-                2 tới cùng 1 trạng thái gợi ý). */}
+            {/* v22: nút gợi ý — bấm LẦN ĐẦU vẫn "dùng" gợi ý y hệt cơ chế cũ
+                (useHint/hintUsedThisRound không đổi, chỉ 1 lần/câu), nhưng
+                giờ mở ra overlay lớn (đáp án + hướng dẫn) thay vì chỉ hiện 1
+                bong bóng nhỏ trong khung chat — theo đúng khung video tham
+                khảo. Những lần bấm SAU (đã dùng rồi) chỉ mở lại overlay để
+                xem/gửi lại, không tính dùng thêm lượt nào. */}
             <button
               type="button"
               className={styles.typedHintBtn}
-              disabled={hintUsedThisRound || !questionShown || answeredCorrectly}
-              onClick={useHint}
+              disabled={!questionShown || answeredCorrectly}
+              onClick={openHintOverlay}
               aria-label="Gợi ý"
             >
               💡
+              {!hintUsedThisRound && <span className={styles.typedHintBadge}>1</span>}
             </button>
             <button
               type="button"
@@ -905,6 +933,59 @@ export default function EvidenceChat({
             {/* Chưa tìm ra manh mối VÀ chưa trả lời đúng — bàn tay trỏ vào
                 đây gợi ý đi tìm trước (không bắt buộc, chỉ là gợi ý). */}
             {!unlocked && !answeredCorrectly && <span className={styles.snoopHint}>👆</span>}
+          </div>
+        )}
+
+        {/* v22: overlay "Reveal Hint" — mở bằng nút mắt/bulb ở thanh gõ
+            (openHintOverlay). Gộp lại ĐÚNG 2 nội dung đã có sẵn trong data
+            (round.hint, round.choices) vào 1 khung lớn dễ đọc, theo khung
+            video tham khảo — không thêm trường dữ liệu mới, không đổi
+            round.correct/choices/hint ở bất kỳ case nào. Đè TOÀN BỘ .sheet
+            (trừ phần padding âm để phủ hết, kể cả góc bo tròn) nên không
+            cần xử lý z-index riêng với header/log/footer bên dưới. */}
+        {round && showHintOverlay && (
+          <div className={styles.hintOverlay}>
+            <button
+              type="button"
+              className={styles.hintOverlayClose}
+              onClick={() => setShowHintOverlay(false)}
+              aria-label="Đóng gợi ý"
+            >
+              ✕
+            </button>
+            <div className={styles.hintOverlayScroll}>
+              <span className={styles.hintOverlayLabel}>
+                Question {roundIndex + 1} · Answer unlocked
+              </span>
+              <h3 className={styles.hintOverlayQuestion}>
+                {promptLines[promptLines.length - 1]}
+              </h3>
+              <div className={styles.hintHowCard}>
+                <span className={styles.hintHowMark}>💡</span>
+                <span className={styles.hintHowLabel}>How to find it</span>
+                <p className={styles.hintHowText}>{round.hint}</p>
+              </div>
+              <div className={styles.hintAnswersHead}>
+                <span>Correct answers</span>
+                <span>Tap to send</span>
+              </div>
+              {round.choices.map((c) => (
+                <div key={c} className={styles.hintAnswerRow}>
+                  <span>{c}</span>
+                  <button
+                    type="button"
+                    className={styles.hintAnswerSend}
+                    disabled={phase !== "idle" || triedWrong.has(c)}
+                    onClick={() => {
+                      setShowHintOverlay(false);
+                      pickChip(c);
+                    }}
+                  >
+                    ➤ Send
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>
