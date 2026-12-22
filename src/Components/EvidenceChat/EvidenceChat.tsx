@@ -722,18 +722,25 @@ export default function EvidenceChat({
               );
             })}
 
-            {/* v20: gợi ý giờ là 1 tin nhắn trong khung chat luôn (nền vàng
-                cam + badge 💡 đè góc), không còn tách ra 1 card riêng.
-                v22: ẨN bong bóng nhỏ này — overlay "Reveal Hint" (mắt/bulb ở
-                thanh gõ) giờ là nơi DUY NHẤT hiện round.hint, không thì gợi
-                ý hiện trùng lặp 2 chỗ (bong bóng nhỏ trong chat NGOÀI overlay
-                lớn). showHint vẫn được set đúng như cũ (useHint không đổi),
-                chỉ thêm `false &&` ở ĐÂY, dễ bật lại nếu cần. */}
-            {false && questionShown && showHint && !answeredCorrectly && (
+            {/* v20: gợi ý là 1 tin nhắn trong khung chat (nền vàng cam +
+                badge 💡 đè góc). v22: thêm nút "Back to the phone" bên
+                dưới — bấm để thu gọn popup lại, quay về điện thoại tìm/đọc
+                thêm (giống đúng nút trong ảnh mẫu), KHÔNG đụng gì tới logic
+                useHint/hintUsedThisRound. */}
+            {questionShown && showHint && !answeredCorrectly && (
               <div className={styles.bubbleRow}>
                 <div className={styles.hintBubbleWrap}>
                   <span className={styles.hintMark}>💡</span>
-                  <div className={styles.hintBubble}>{round.hint}</div>
+                  <div className={styles.hintBubble}>
+                    {round.hint}
+                    <button
+                      type="button"
+                      className={styles.hintBubbleBack}
+                      onClick={() => onExpandedChange(false)}
+                    >
+                      ← Back to the phone
+                    </button>
+                  </div>
                 </div>
               </div>
             )}
@@ -857,6 +864,19 @@ export default function EvidenceChat({
             phím tự bật lên ngay khi câu hỏi vừa hiện. */}
         {round && (
           <div className={styles.typedRow}>
+            {/* v22: nút mắt — lối vào RIÊNG cho overlay "Reveal Hint" đầy đủ
+                (đáp án + hướng dẫn). KHÁC với nút 💡 cạnh nó — nút đó chỉ mở
+                bong bóng gợi ý nhỏ (xem khối hintBubbleWrap trong .log). 2
+                nút khác hành vi, không trùng nhau. */}
+            <button
+              type="button"
+              className={styles.typedEyeBtn}
+              disabled={!questionShown || answeredCorrectly || phase !== "idle"}
+              onClick={openHintOverlay}
+              aria-label="View hint"
+            >
+              👁
+            </button>
             <input
               type="text"
               className={styles.typedInput}
@@ -873,17 +893,14 @@ export default function EvidenceChat({
                 if (e.key === "Enter" && !e.nativeEvent.isComposing) submitTyped();
               }}
             />
-            {/* v22: nút gợi ý — bấm LẦN ĐẦU vẫn "dùng" gợi ý y hệt cơ chế cũ
-                (useHint/hintUsedThisRound không đổi, chỉ 1 lần/câu), nhưng
-                giờ mở ra overlay lớn (đáp án + hướng dẫn) thay vì chỉ hiện 1
-                bong bóng nhỏ trong khung chat — theo đúng khung video tham
-                khảo. Những lần bấm SAU (đã dùng rồi) chỉ mở lại overlay để
-                xem/gửi lại, không tính dùng thêm lượt nào. */}
+            {/* v22: nút gợi ý — CHỈ mở bong bóng gợi ý nhỏ (nền vàng) ngay
+                dưới câu hỏi, không mở overlay lớn (đó là việc của nút mắt
+                riêng). */}
             <button
               type="button"
               className={styles.typedHintBtn}
               disabled={!questionShown || answeredCorrectly || phase !== "idle"}
-              onClick={openHintOverlay}
+              onClick={useHint}
               aria-label="Hint"
             >
               💡
