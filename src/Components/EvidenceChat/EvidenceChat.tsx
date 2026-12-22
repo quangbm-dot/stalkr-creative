@@ -160,6 +160,9 @@ const CHIP_REVEAL_STAGGER_MS = 160;
 // chipsRevealed theo, không thì nó vẫn chạy nền + kéo .log tự scroll xuống
 // đáy mỗi tick dù không có gì đổi trên màn hình (review bắt được).
 const CHIPS_HIDDEN = true;
+// v22 (theo yêu cầu người dùng): mỗi câu hỏi có sẵn 3 lượt gợi ý, không
+// phải 1 — bấm hết 3 lượt mới khoá nút lại.
+const HINTS_PER_ROUND = 3;
 
 /**
  * v10: clone y hệt popup câu hỏi của V8 — 1 "thẻ câu hỏi" tĩnh (không phải
@@ -181,8 +184,10 @@ export default function EvidenceChat({
   // mối trong phone — chỉ hiện khi URL có #dev (cùng điều kiện với DevBar).
   const [devReview] = useState(() => /dev/.test(location.hash));
   const [roundIndex, setRoundIndex] = useState(0);
-  // Không giới hạn tổng số gợi ý, nhưng mỗi câu chỉ dùng 1 lần (chống spam).
-  const [hintUsedThisRound, setHintUsedThisRound] = useState(false);
+  // Không giới hạn tổng số gợi ý, nhưng mỗi câu chỉ được bấm "dùng" tối đa
+  // HINTS_PER_ROUND lần (chống spam) — theo yêu cầu người dùng, mỗi câu có
+  // sẵn 3 lượt, không phải 1.
+  const [hintUsesLeft, setHintUsesLeft] = useState(HINTS_PER_ROUND);
   const [showHint, setShowHint] = useState(false);
   // v22: overlay "Reveal Hint" toàn màn (mắt/bulb ở thanh gõ mở ra) — gộp
   // lại ĐÚNG nội dung đã có (round.hint, round.choices) vào 1 khung lớn dễ
@@ -295,7 +300,7 @@ export default function EvidenceChat({
   // roundIndex mới và mọi state dọn dẹp luôn xuất hiện CÙNG 1 khung hình.
   const resetForRound = () => {
     setShowHint(false);
-    setHintUsedThisRound(false);
+    setHintUsesLeft(HINTS_PER_ROUND);
     setPhase("idle");
     setSentText(null);
     setWrongAttempts(0);
@@ -496,8 +501,8 @@ export default function EvidenceChat({
   }, []);
 
   const useHint = () => {
-    if (hintUsedThisRound) return;
-    setHintUsedThisRound(true);
+    if (hintUsesLeft <= 0) return;
+    setHintUsesLeft((n) => n - 1);
     setShowHint(true);
   };
 
@@ -728,7 +733,7 @@ export default function EvidenceChat({
                 badge 💡 đè góc). v22: thêm nút "Back to the phone" bên
                 dưới — bấm để thu gọn popup lại, quay về điện thoại tìm/đọc
                 thêm (giống đúng nút trong ảnh mẫu), KHÔNG đụng gì tới logic
-                useHint/hintUsedThisRound. */}
+                useHint/hintUsesLeft. */}
             {questionShown && showHint && !answeredCorrectly && (
               <div className={styles.bubbleRow}>
                 <div className={styles.hintBubbleWrap}>
@@ -906,7 +911,7 @@ export default function EvidenceChat({
               aria-label="Hint"
             >
               💡
-              {!hintUsedThisRound && <span className={styles.typedHintBadge}>1</span>}
+              {hintUsesLeft > 0 && <span className={styles.typedHintBadge}>{hintUsesLeft}</span>}
             </button>
             <button
               type="button"
