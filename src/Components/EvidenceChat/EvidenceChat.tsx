@@ -695,7 +695,14 @@ export default function EvidenceChat({
                 đây nhồi nguyên cục h.prompt vào 1 bong bóng, các dòng dính
                 chùm vào nhau không tách được). */}
             {history.map((h, i) => {
-              const lines = h.prompt.split("\n").filter((l) => l.trim());
+              // v22 (fix): phải tách dòng Y HỆT câu đang "sống" ở dưới
+              // (promptLines = splitLongLines(...), không phải chỉ split
+              // "\n" trơn) — thiếu splitLongLines ở đây làm prompt 1 dòng
+              // dài (không có \n thật) hiện riêng lẻ nhiều bong bóng lúc
+              // đang hỏi, nhưng vừa trả lời xong lại dồn lại thành 1 bong
+              // bóng to dính liền khi bị đẩy vào history, trông như câu hỏi
+              // bị đổi thành câu khác.
+              const lines = splitLongLines(h.prompt.split("\n").filter((l) => l.trim()));
               return (
                 <div key={i} className={styles.replyChat}>
                   {/* v20: .noEntrance — lịch sử KHÔNG tự fade/trượt lúc mount
