@@ -84,7 +84,17 @@ function questionTypingDuration(line: string): number {
 // round.correct nên so khớp chuẩn hoá vẫn luôn đúng y như so khớp tuyệt đối
 // trước đây, không đổi hành vi của chip).
 function normalizeAnswer(text: string): string {
-  return text.trim().toLowerCase().replace(/\s+/g, " ").replace(/^["'.,!?]+|["'.,!?]+$/g, "");
+  return text
+    // Bàn phím điện thoại tự đổi ' " thành dấu cong (smart quotes) — quy
+    // về dấu thẳng trước khi so khớp, không thì đáp án có dấu nháy đúng
+    // chính tả (vd "Polly's Diner") vẫn bị tính sai chỉ vì kiểu dấu nháy.
+    .replace(/[\u2018\u2019]/g, "'")
+    .replace(/[\u201C\u201D]/g, '"')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .replace(/^["'.,!?]+|["'.,!?]+$/g, "")
+    .trim();
 }
 // v20: 1 số case viết round.prompt thành 1 khối dài liền (không có "\n" tách
 // dòng thủ công, vd câu Q1 của nhiều case) — khi đó promptLines chỉ có ĐÚNG
@@ -273,6 +283,9 @@ export default function EvidenceChat({
     setLineIndex(0);
     setLineGap(false);
     setChipsRevealed(0);
+    // v22: dọn luôn bản nháp đang gõ dở — không thì câu mới hiện ra vẫn còn
+    // chữ của câu TRƯỚC trong ô nhập, lỡ tay Enter là gửi nhầm đáp án cũ.
+    setTypedValue("");
     if (typeTimer.current) clearInterval(typeTimer.current);
     if (dotsTimer.current) clearTimeout(dotsTimer.current);
   };
@@ -741,35 +754,6 @@ export default function EvidenceChat({
               </div>
             )}
 
-            {/* v22: ô gõ đáp án thật — song song với chip phía trên (gõ tay
-                HOẶC bấm chip đều trả lời được), theo đúng khung "Your
-                Answer..." của video tham khảo. Không autoFocus — tránh bàn
-                phím tự bật lên ngay khi câu hỏi vừa hiện, làm giật layout. */}
-            {questionShown && !answeredCorrectly && (
-              <div className={styles.typedRow}>
-                <input
-                  type="text"
-                  className={styles.typedInput}
-                  placeholder="Your Answer..."
-                  value={typedValue}
-                  disabled={phase !== "idle"}
-                  onChange={(e) => setTypedValue(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") submitTyped();
-                  }}
-                />
-                <button
-                  type="button"
-                  className={styles.typedSend}
-                  disabled={phase !== "idle" || !typedValue.trim()}
-                  onClick={submitTyped}
-                  aria-label="Send answer"
-                >
-                  ➤
-                </button>
-              </div>
-            )}
-
             {/* v20: bấm chọn 1 đáp án — bong bóng "mình" hiện "..." (đang
                 nhập) 1 nhịp trước (giống hệt kiểu "đang nhập" của informant),
                 RỒI chữ mới chạy dần ra, thay vì hiện chữ ngay. */}
@@ -789,10 +773,12 @@ export default function EvidenceChat({
                 đúng = "đang nhập" → lời đáp thật; sai = 1 dòng wrongReply
                 (đổi dần theo wrongAttempts, hết mảng lặp dòng cuối), sau đó
                 tự dọn để chọn lại — y hệt behavior cũ (sai bao nhiêu lần
-                cũng được, không khoá). Không còn ô nhập thật — chữ "chạy"
-                dần ra ngay trong bong bóng "mình" lúc phase=typingMe (xem
-                pickChip), nên check sentText !== null (chuỗi rỗng lúc vừa
-                bắt đầu gõ vẫn phải hiện bong bóng, không chờ có ký tự). */}
+                cũng được, không khoá). Dù trả lời bằng chip hay gõ tay ở ô
+                nhập thật bên dưới thì cũng đi qua ĐÚNG 1 pipeline này — chữ
+                luôn "chạy" dần ra lại trong bong bóng "mình" lúc phase=
+                typingMe (xem pickChip), nên check sentText !== null (chuỗi
+                rỗng lúc vừa bắt đầu gõ vẫn phải hiện bong bóng, không chờ
+                có ký tự). */}
             {sentText !== null && (
               <div className={styles.replyChat}>
                 <div
@@ -832,6 +818,46 @@ export default function EvidenceChat({
             biến mất cùng lúc làm layout giật xuống). Chỉ chat/đáp án bên
             trên mới đổi theo state, phần khung UI (header, nút này) đứng yên.
             Về chức năng nó vẫn chỉ là handleDismiss — thu gọn/đóng popup. */}
+        {/* v22: ô gõ đáp án thật — song song với chip bên trong .log phía
+            trên (gõ tay HOẶC bấm chip đều trả lời được), theo đúng khung
+            "Your Answer..." của video tham khảo. Đặt ở ĐÂY (ngoài .log, cố
+            định cùng header/nút snoop) chứ không phải trong khung chat
+            cuộn — review bản trước đặt nhầm trong .log khiến nó cuộn mất
+            theo lịch sử chat, nằm giữa đoạn hội thoại thay vì đứng yên dưới
+            đáy. LUÔN mount sẵn (disabled khi không phải lúc trả lời) thay vì
+            gắn/gỡ theo điều kiện, giống đúng lý do nút snoop bên dưới cũng
+            luôn đứng yên — tránh giật layout. Không autoFocus — tránh bàn
+            phím tự bật lên ngay khi câu hỏi vừa hiện. */}
+        {round && (
+          <div className={styles.typedRow}>
+            <input
+              type="text"
+              className={styles.typedInput}
+              placeholder="Your Answer..."
+              value={typedValue}
+              maxLength={40}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={phase !== "idle" || !questionShown || answeredCorrectly}
+              onChange={(e) => setTypedValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) submitTyped();
+              }}
+            />
+            <button
+              type="button"
+              className={styles.typedSend}
+              disabled={phase !== "idle" || !questionShown || answeredCorrectly || !typedValue.trim()}
+              onClick={submitTyped}
+              aria-label="Send answer"
+            >
+              ➤
+            </button>
+          </div>
+        )}
+
         {round && (
           <div className={styles.snoopWrap}>
             <button type="button" className={styles.snoopBtn} onClick={handleDismiss}>
