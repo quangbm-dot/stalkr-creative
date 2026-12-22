@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import type { CaseConfig } from "../../types/case";
 import Confetti from "../Confetti/Confetti";
 import openLinkApp, { trackPlayableEvent } from "../../services/AdController";
@@ -237,14 +236,6 @@ export default function EvidenceChat({
   // Sau khi trả lời đúng câu 1 — teaser EndCard che kín toàn màn hình, có
   // nút mũi tên nhỏ ở trên để thu gọn lại, tiếp tục chơi câu 2/3.
   const [showEndTeaser, setShowEndTeaser] = useState(false);
-  // Thanh câu hỏi thu gọn không còn nằm trong màn hình điện thoại nữa — nó
-  // portal ra div #phone-below-bar mà PhoneFrame dựng sẵn bên dưới khung
-  // điện thoại (khối riêng, nền đen). Node đó chưa có ở lần render đầu nên
-  // phải đợi mount xong mới lấy được, rồi mới có gì để portal vào.
-  const [belowBarNode, setBelowBarNode] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    setBelowBarNode(document.getElementById("phone-below-bar"));
-  }, []);
 
   // Báo cho AppLovin biết người chơi bắt đầu phần hỏi-đáp manh mối (ngay khi
   // thẻ câu hỏi đầu tiên hiện ra, cùng lúc màn "phone" mount).
@@ -559,28 +550,12 @@ export default function EvidenceChat({
     }
   };
 
-  if (!expanded) {
-    if (!belowBarNode) return null;
-    return createPortal(
-      <button type="button" className={styles.bar} onClick={() => onExpandedChange(true)}>
-        {round && <img className={styles.barAvatar} src={round.informant.avatar} alt="" />}
-        <span className={styles.barText}>
-          {round ? round.prompt : "Tap to continue"}
-        </span>
-        <span className={styles.barBadgeWrap}>
-          <span className={styles.barBadge}>
-            Q{roundIndex + 1}/{caseData.evidenceTotal}
-          </span>
-          {/* Đã tìm thấy manh mối (unlocked) nhưng chưa quay lại trả lời —
-              "peek" của bản gốc: trỏ vào đúng thanh thu gọn này để nhắc mở
-              lại thẻ câu hỏi. Neo vào badge (không phải cả thanh .bar) để
-              luôn bám đúng 1 điểm, không lệch theo padding/layout của bar. */}
-          {unlocked && !answeredCorrectly && <span className={styles.barHint}>👆</span>}
-        </span>
-      </button>,
-      belowBarNode,
-    );
-  }
+  // v22: bỏ hẳn thanh chat thu gọn (preview câu hỏi + avatar) từng portal
+  // vào #phone-below-bar — người dùng yêu cầu thay bằng ĐÚNG 1 thanh CTA
+  // "Open Questions" cố định ở đáy (BottomCtaBar, xem App.tsx/PhoneFrame),
+  // không còn 2 thanh chồng nhau nữa. Mở lại popup giờ CHỈ qua nút đó
+  // (gọi onExpandedChange(true) y hệt onClick cũ của .bar).
+  if (!expanded) return null;
 
   return (
     <>
@@ -750,19 +725,6 @@ export default function EvidenceChat({
                     </span>
                     <div className={`${styles.replyThem} ${styles.questionBubble}`}>{line}</div>
                   </div>
-                  {/* v22: đổi sang openHintOverlay (mở overlay lớn) thay vì
-                      useHint trực tiếp — showHint giờ không còn render gì
-                      (xem comment ở khối hintBubbleWrap bên dưới), bấm nút
-                      này mà vẫn gọi useHint trơ sẽ như không có phản hồi gì. */}
-                  <button
-                    type="button"
-                    className={styles.hintBtnInline}
-                    onClick={openHintOverlay}
-                    disabled={answeredCorrectly || phase !== "idle"}
-                    aria-label="Hint"
-                  >
-                    💡
-                  </button>
                 </div>
               );
             })}

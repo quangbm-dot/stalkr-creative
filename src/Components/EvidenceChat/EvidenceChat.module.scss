@@ -208,91 +208,6 @@
   }
 }
 
-/* Thanh bar mỏng khi thu gọn — bấm vào để mở rộng lại. */
-.bar {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  box-sizing: border-box;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px 16px 24px;
-  border: none;
-  // Đây là mép trên của popup câu hỏi (.sheet bên dưới) hiện hé lên — dùng
-  // lại đúng nền/góc bo của .sheet, không phải 1 thanh pill riêng nổi trên
-  // nền đen như trước.
-  border-radius: 22px 22px 0 0;
-  background-image: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.7)), url("../../Assets/UI/popup.jpg");
-  background-size: cover;
-  background-position: center;
-  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.28);
-  cursor: pointer;
-  text-align: left;
-}
-
-.barBadgeWrap {
-  position: relative;
-  flex: 0 0 auto;
-}
-
-// Neo vào đúng badge "Qx/y" (không phải cả thanh .bar) — bám 1 điểm cố định
-// bất kể bar dài/ngắn hay layout đổi, nảy xuống-trái về phía badge.
-.barHint {
-  position: absolute;
-  top: -16px;
-  right: -8px;
-  font-size: 28px;
-  pointer-events: none;
-  z-index: 10;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
-  animation: barHintTap 1s ease-in-out infinite;
-  transform-origin: bottom right;
-}
-
-@keyframes barHintTap {
-  0%, 100% {
-    transform: translate(0, 0);
-  }
-  50% {
-    transform: translate(-3px, 3px);
-  }
-}
-
-.barAvatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  object-fit: cover;
-  flex: 0 0 auto;
-}
-
-.barText {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  // Nền thanh này là ảnh trời xanh nhạt (popup.jpg), không phải nền tối —
-  // --ios-text (trắng) gần như không đọc được, phải tự đặt màu đen riêng.
-  color: #0b1f3a;
-  font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.barBadge {
-  flex: 0 0 auto;
-  padding: 3px 8px;
-  border-radius: 10px;
-  background: rgba(11, 31, 58, 0.1);
-  color: #0b1f3a;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 12px;
-}
-
 // --- Khung chat liên tục: câu hỏi "nhắn" vào như tin nhắn thật, kèm vài
 // phương án trả lời mẫu ngay dưới, rồi tới đoạn trao đổi khi gửi ---
 
@@ -516,30 +431,6 @@
   border-color: var(--ios-green);
   background: rgba(52, 199, 89, 0.12);
   color: var(--ios-green);
-}
-
-// v20: nút 💡 cạnh bong bóng câu hỏi — bo tròn nhỏ gọn.
-.hintBtnInline {
-  flex: 0 0 auto;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  // Viền trắng + bóng đổ để bóng đèn nổi rõ trên nền trời xanh nhạt (trước
-  // nền #e8f1fb gần như chìm vào nền, icon nhỏ khó nhìn).
-  border: 2.5px solid #fff;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(20, 40, 70, 0.35);
-  font-size: 17px;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.7;
-    cursor: default;
-  }
 }
 
 // v20: bong bóng "mình" đổi màu theo kết quả — đúng = xanh lá, sai = hồng

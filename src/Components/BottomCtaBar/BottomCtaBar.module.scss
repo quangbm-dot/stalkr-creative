@@ -1,46 +1,34 @@
+// v22: nổi tự do trên nền (không có dải nền riêng phía sau) — đúng như ảnh
+// mẫu người dùng gửi (các nút tròn trôi nổi trên app-grid, không có thanh
+// nền tối phía sau như bản trước).
 .bar {
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 16px;
+  justify-content: center;
+  padding: 0 16px 14px;
   box-sizing: border-box;
-  background: rgba(10, 16, 28, 0.55);
-  backdrop-filter: blur(6px);
 }
 
-.download,
 .openQuestions {
-  flex: 1 1 0;
-  min-width: 0;
-  height: 40px;
+  width: 100%;
+  height: 42px;
   border: none;
-  border-radius: 20px;
+  // Bo tròn hết cỡ theo chiều cao (viên thuốc/pill) — đúng dáng nút trong
+  // ảnh mẫu, không phải khối chữ nhật góc vuông.
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   font-family: var(--font-sans);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 14px;
   color: #fff;
   cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-// Đồng bộ đúng tông đỏ-hồng với nút Download của TopBar (cùng 1 hành động).
-.download {
-  background: linear-gradient(135deg, #fb7185, #e11d48);
-  box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35);
-}
-
-// Tông xanh dùng chung với các CTA chính khác trong app (Intro .ctaChoice,
-// EvidenceChat .typedSend) — nhận diện "hành động chính, mở ra thêm".
-.openQuestions {
+  // Tông xanh dùng chung với các CTA chính khác trong app (Intro .ctaChoice,
+  // EvidenceChat .typedSend) — nhận diện "hành động chính, mở ra thêm".
   background: linear-gradient(135deg, var(--grad-3), var(--grad-2));
-  box-shadow: 0 4px 12px rgba(20, 93, 160, 0.4);
+  box-shadow: 0 4px 14px rgba(20, 93, 160, 0.4);
 }

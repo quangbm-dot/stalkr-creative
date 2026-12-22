@@ -264,22 +264,11 @@ a {
   animation: none !important;
 }
 
-/* Thanh câu hỏi thu gọn (.belowBar trong PhoneFrame) nằm ĐÈ lên đúng 90px
-   cuối màn hình, không chừa chỗ riêng — nội dung mọi app (email dài, đoạn
-   chat dài...) cuộn xuống hết bị nó che mất đoạn cuối. Chừa padding-bottom
-   cho khung cuộn của app khi thanh này đang hiện (data-bar-active, xem
-   App.tsx), áp dụng chung cho mọi app qua class "appbody" của AppScreen. */
-[data-bar-active="true"] [class*="appbody"] {
-  padding-bottom: 90px;
-}
-
-/* v22: thanh CTA riêng (Download/Open Questions, .ctaBar trong PhoneFrame)
-   LUÔN đứng ở đáy suốt màn phone (data-cta-bar-active, xem App.tsx), cao
-   56px — cộng dồn với padding-bottom ở trên khi .belowBar CŨNG đang hiện
-   (90+56=146px), đè đúng selector ít đặc hiệu hơn ở trên nhờ khai báo sau. */
+/* v22: thanh CTA "Open Questions" (.ctaBar trong PhoneFrame) nằm ĐÈ lên
+   đúng 56px cuối màn hình suốt màn phone (data-cta-bar-active, xem App.tsx)
+   — nội dung mọi app (email dài, đoạn chat dài...) cuộn xuống hết sẽ bị nó
+   che mất đoạn cuối nếu không chừa chỗ, nên chừa padding-bottom cho khung
+   cuộn qua class "appbody" chung của AppScreen. */
 [data-cta-bar-active="true"] [class*="appbody"] {
   padding-bottom: 56px;
-}
-[data-bar-active="true"][data-cta-bar-active="true"] [class*="appbody"] {
-  padding-bottom: 146px;
 }

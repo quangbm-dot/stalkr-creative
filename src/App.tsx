@@ -159,20 +159,13 @@ function App({ caseData }: { caseData: CaseConfig }) {
       style={{ display: "contents" }}
       data-hand={activeHand}
       data-hand-visible={handVisible}
-      // Thanh câu hỏi thu gọn (.belowBar) nằm ĐÈ (position:absolute;bottom:0)
-      // lên đúng 90px cuối màn hình trong .screen, không có "phần dưới
-      // riêng" nào cả — nội dung app cuộn xuống hết (đọc email/tin nhắn dài)
-      // bị nó che mất đoạn cuối. Đánh dấu ở đây để CSS global (index.css)
-      // chừa padding-bottom cho nội dung mọi app khi thanh này đang hiện.
-      data-bar-active={stage === "phone" && !chatExpanded}
-      // v22: thanh CTA riêng (Download/Open Questions) LUÔN đứng ở đáy suốt
-      // màn phone (không tắt theo chatExpanded như .belowBar) — chừa thêm
-      // padding riêng, cộng dồn với data-bar-active ở trên khi cả 2 cùng
-      // hiện (xem index.css).
+      // v22: thanh chat thu gọn cũ (.belowBar) đã bỏ hẳn — chỉ còn ĐÚNG 1
+      // thanh CTA "Open Questions" (.ctaBar) đứng yên suốt màn phone, không
+      // tắt theo chatExpanded nữa. Đánh dấu ở đây để CSS global (index.css)
+      // chừa padding-bottom cho nội dung mọi app, không bị thanh này che.
       data-cta-bar-active={stage === "phone"}
     >
     <PhoneFrame
-      showBelowBar={stage === "phone" && !chatExpanded}
       statusBarDark={stage !== "intro" || introCinema}
       aboveBar={
         stage === "phone" ? (

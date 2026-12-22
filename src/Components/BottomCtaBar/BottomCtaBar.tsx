@@ -1,4 +1,3 @@
-import openLinkApp from "../../services/AdController";
 import styles from "./BottomCtaBar.module.scss";
 
 interface BottomCtaBarProps {
@@ -6,20 +5,14 @@ interface BottomCtaBarProps {
 }
 
 /**
- * v22: thanh CTA riêng, cố định ở đáy màn hình phone — người dùng yêu cầu
- * thêm lại theo đúng khung tham khảo (2 nút cạnh nhau): bên trái vẫn là
- * "Download" (giống hệt nút trong TopBar, cùng hành động openLinkApp), bên
- * phải "👀 Open Questions" mở thẳng tới câu hỏi hiện tại (chatExpanded) —
- * KHÔNG thay cho .bar thu gọn có sẵn của EvidenceChat (xem comment PhoneFrame
- * .ctaBar), chỉ là lối vào thứ 2, tách biệt, đứng yên không đổi theo state
- * câu hỏi.
+ * v22: thanh CTA cố định ở đáy màn phone, THAY HẲN cho thanh chat thu gọn
+ * cũ của EvidenceChat (preview câu hỏi + avatar, đã bỏ) — theo đúng yêu cầu
+ * người dùng, chỉ còn ĐÚNG 1 nút "Open Questions" (không có Download nữa,
+ * Download đã có sẵn ở TopBar phía trên rồi, không cần lặp lại ở đây).
  */
 export default function BottomCtaBar({ onOpenQuestions }: BottomCtaBarProps) {
   return (
     <div className={styles.bar}>
-      <button type="button" className={styles.download} onClick={openLinkApp}>
-        ⬇ Download
-      </button>
       <button type="button" className={styles.openQuestions} onClick={onOpenQuestions}>
         👀 Open Questions
       </button>

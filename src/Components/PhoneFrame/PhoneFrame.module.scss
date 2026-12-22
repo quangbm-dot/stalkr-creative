@@ -80,38 +80,9 @@
   z-index: 3;
 }
 
-/* Khối thanh câu hỏi thu gọn (EvidenceChat portal vào #phone-below-bar) —
-   cùng lý do với .aboveBar: là con của .screen, px logic cố định, không
-   còn là sibling riêng cần set width tay/chừa padding riêng ở .outer nữa. */
-.belowBar {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 0;
-  overflow: hidden;
-  box-sizing: border-box;
-  display: flex;
-  align-items: stretch;
-  background: transparent;
-  z-index: 2;
-}
-
-.belowBarActive {
-  height: 90px;
-  /* Đây chính là mép trên của popup câu hỏi (EvidenceChat .sheet) hiện he
-     hé lên — không phải 1 thanh riêng nổi trên nền đen. */
-}
-
-// v22: khi có .ctaBar (xem dưới), .belowBar bị đẩy lên nhường chỗ — đứng
-// NGAY TRÊN .ctaBar thay vì ở sát đáy màn hình, 2 thanh không đè lên nhau.
-.belowBarLifted {
-  bottom: 56px;
-}
-
-// v22: thanh CTA riêng (Download/Open Questions) — xem comment JSX/
-// BottomCtaBar. Cố định 56px, LUÔN đứng yên ở đáy bất kể .belowBar đang
-// 0 hay 90px (không phụ thuộc trạng thái câu hỏi).
+// v22: thanh CTA "Open Questions" — xem comment JSX/BottomCtaBar. THAY HẲN
+// cho thanh chat thu gọn cũ (từng portal vào #phone-below-bar, nay đã bỏ).
+// Cố định 56px, luôn đứng yên ở đáy, không phụ thuộc trạng thái câu hỏi.
 .ctaBar {
   position: absolute;
   left: 0;

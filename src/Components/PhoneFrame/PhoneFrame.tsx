@@ -5,24 +5,19 @@ import styles from "./PhoneFrame.module.scss";
 
 interface PhoneFrameProps {
   children: ReactNode;
-  /** Có đang THỰC SỰ hiện thanh câu hỏi thu gọn hay không (popup đang đóng).
-   * Khi popup mở ra thì false — không cần hiện thanh nữa vì chỗ đó đã có
-   * mép trên của popup che rồi, hiện thêm sẽ thành khoảng hở thừa. */
-  showBelowBar?: boolean;
   /** Màu status bar giả khi KHÔNG có aboveBar riêng — true (mặc định) =
    * trắng cho nền tối, false = đen cho nền sáng (vd Intro nền xanh nhạt). */
   statusBarDark?: boolean;
   /** StatusBar giả + thông tin case (TopBar) — hiện trong 1 dải nền đen
    * riêng phía TRÊN nội dung khi có (chỉ màn phone, xem App.tsx). undefined
    * thì màn đó tự vẽ StatusBar bên trong .screen như cũ (Intro/CaseIntro/
-   * EndCard). Dải này và .belowBar giờ là CON của .frame (cùng box được
+   * EndCard). Dải này và .ctaBar giờ là CON của .frame (cùng box được
    * scale), không phải sibling riêng của .outer nữa — xem comment .frame
    * bên dưới để biết lý do. */
   aboveBar?: ReactNode;
-  /** v22: thanh CTA riêng (Download/Open Questions), cố định ở đáy, ĐỨNG
-   * TRÊN .belowBar (không thay cho .bar thu gọn của EvidenceChat — đó vẫn
-   * portal vào #phone-below-bar như cũ, chỉ bị đẩy lên nhường chỗ cho thanh
-   * này). Chỉ màn phone truyền prop này (xem App.tsx). */
+  /** v22: thanh CTA "Open Questions", cố định ở đáy suốt màn phone — THAY
+   * HẲN cho thanh chat thu gọn cũ của EvidenceChat (từng portal vào
+   * #phone-below-bar, nay đã bỏ). Chỉ màn phone truyền prop này. */
   ctaBar?: ReactNode;
 }
 
@@ -35,7 +30,6 @@ const STAGE_H = 852;
 
 export default function PhoneFrame({
   children,
-  showBelowBar = false,
   statusBarDark = true,
   aboveBar,
   ctaBar,
@@ -91,10 +85,6 @@ export default function PhoneFrame({
                 cần tính tay nữa. */}
             {aboveBar && <div className={styles.aboveBar}>{aboveBar}</div>}
             {ctaBar && <div className={styles.ctaBar}>{ctaBar}</div>}
-            <div
-              className={`${styles.belowBar} ${showBelowBar ? styles.belowBarActive : ""} ${ctaBar ? styles.belowBarLifted : ""}`}
-              id="phone-below-bar"
-            />
           </div>
         </div>
       </div>
