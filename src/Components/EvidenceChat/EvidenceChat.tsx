@@ -137,6 +137,10 @@ const QUESTION_GAP_MS = 280;
 // v20: 4 đáp án gợi ý hiện LẦN LƯỢT từng cái một (không bật hết 1 lúc cả
 // khối) — mỗi đáp án cách nhau nhịp này.
 const CHIP_REVEAL_STAGGER_MS = 160;
+// v22: khối chip bị ẩn (false && ...) — tắt luôn effect tick dần
+// chipsRevealed theo, không thì nó vẫn chạy nền + kéo .log tự scroll xuống
+// đáy mỗi tick dù không có gì đổi trên màn hình (review bắt được).
+const CHIPS_HIDDEN = true;
 
 /**
  * v10: clone y hệt popup câu hỏi của V8 — 1 "thẻ câu hỏi" tĩnh (không phải
@@ -301,7 +305,7 @@ export default function EvidenceChat({
   // án gợi ý 1 — không bật nguyên khối 4 cái cùng lúc (nhìn đột ngột/giật so
   // với nhịp gõ-từ-từ của câu hỏi ngay phía trên).
   useEffect(() => {
-    if (!expanded || !questionShown || !round) return;
+    if (CHIPS_HIDDEN || !expanded || !questionShown || !round) return;
     if (chipsRevealed >= round.choices.length) return;
     const t = setTimeout(() => setChipsRevealed((n) => n + 1), CHIP_REVEAL_STAGGER_MS);
     return () => clearTimeout(t);
@@ -605,7 +609,7 @@ export default function EvidenceChat({
               khảo (tym/folder/cờ) — KHÔNG có coin (người dùng yêu cầu bỏ
               hẳn), KHÔNG có logic thật phía sau (không đổi mạng/lưu/report
               gì cả), chỉ đứng cho giống khung game của video. */}
-          <div className={styles.headerIcons}>
+          <div className={styles.headerIcons} aria-hidden="true">
             <span className={styles.headerHeartPill}>
               <Icon src={iconHeartFilled} size={13} />
               <span>3</span>
@@ -734,8 +738,8 @@ export default function EvidenceChat({
                     type="button"
                     className={styles.hintBtnInline}
                     onClick={openHintOverlay}
-                    disabled={answeredCorrectly}
-                    aria-label="Gợi ý"
+                    disabled={answeredCorrectly || phase !== "idle"}
+                    aria-label="Hint"
                   >
                     💡
                   </button>
@@ -884,9 +888,9 @@ export default function EvidenceChat({
             <button
               type="button"
               className={styles.typedEyeBtn}
-              disabled={!questionShown || answeredCorrectly}
+              disabled={!questionShown || answeredCorrectly || phase !== "idle"}
               onClick={openHintOverlay}
-              aria-label="Xem gợi ý"
+              aria-label="View hint"
             >
               👁
             </button>
@@ -915,9 +919,9 @@ export default function EvidenceChat({
             <button
               type="button"
               className={styles.typedHintBtn}
-              disabled={!questionShown || answeredCorrectly}
+              disabled={!questionShown || answeredCorrectly || phase !== "idle"}
               onClick={openHintOverlay}
-              aria-label="Gợi ý"
+              aria-label="Hint"
             >
               💡
               {!hintUsedThisRound && <span className={styles.typedHintBadge}>1</span>}
@@ -950,15 +954,18 @@ export default function EvidenceChat({
             (round.hint, round.choices) vào 1 khung lớn dễ đọc, theo khung
             video tham khảo — không thêm trường dữ liệu mới, không đổi
             round.correct/choices/hint ở bất kỳ case nào. Đè TOÀN BỘ .sheet
-            (trừ phần padding âm để phủ hết, kể cả góc bo tròn) nên không
-            cần xử lý z-index riêng với header/log/footer bên dưới. */}
-        {round && showHintOverlay && (
+            (inset:0, xem comment SCSS) nên không cần xử lý z-index riêng
+            với header/log/footer bên dưới. */}
+        {/* v22 (sau review): chỉ đóng khi trả lời ĐÚNG hẳn (answeredCorrectly)
+            — review chỉ ra nếu không, overlay có thể vẫn đứng che mất lời
+            đáp đúng/sai đang "nhắn" ra sau khi gửi từ bên trong overlay. */}
+        {round && showHintOverlay && !answeredCorrectly && (
           <div className={styles.hintOverlay}>
             <button
               type="button"
               className={styles.hintOverlayClose}
               onClick={() => setShowHintOverlay(false)}
-              aria-label="Đóng gợi ý"
+              aria-label="Close hint"
             >
               ✕
             </button>
@@ -974,26 +981,29 @@ export default function EvidenceChat({
                 <span className={styles.hintHowLabel}>How to find it</span>
                 <p className={styles.hintHowText}>{round.hint}</p>
               </div>
+              {/* v22 (sau review): CHỈ hiện round.correct — round.choices còn
+                  gồm cả các đáp án NHIỄU (decoys) để làm chip sai trước đây,
+                  hiện hết dưới nhãn "Correct answer" sẽ nói dối người chơi
+                  (bấm vào vẫn bị báo sai). Không cần dữ liệu case mới: chỉ
+                  đổi list hiện ra, round.correct đã có sẵn. */}
               <div className={styles.hintAnswersHead}>
-                <span>Correct answers</span>
+                <span>Correct answer</span>
                 <span>Tap to send</span>
               </div>
-              {round.choices.map((c) => (
-                <div key={c} className={styles.hintAnswerRow}>
-                  <span>{c}</span>
-                  <button
-                    type="button"
-                    className={styles.hintAnswerSend}
-                    disabled={phase !== "idle" || triedWrong.has(c)}
-                    onClick={() => {
-                      setShowHintOverlay(false);
-                      pickChip(c);
-                    }}
-                  >
-                    ➤ Send
-                  </button>
-                </div>
-              ))}
+              <div className={styles.hintAnswerRow}>
+                <span>{round.correct}</span>
+                <button
+                  type="button"
+                  className={styles.hintAnswerSend}
+                  disabled={phase !== "idle"}
+                  onClick={() => {
+                    setShowHintOverlay(false);
+                    pickChip(round.correct);
+                  }}
+                >
+                  ➤ Send
+                </button>
+              </div>
             </div>
           </div>
         )}

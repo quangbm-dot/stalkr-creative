@@ -647,14 +647,15 @@
   text-align: center;
 }
 
-// v22: overlay "Reveal Hint" toàn .sheet — xem comment JSX. Bù lại padding
-// âm của .sheet (14px/16px/16px) để phủ sát mép, kể cả góc bo tròn trên.
+// v22: overlay "Reveal Hint" toàn .sheet — xem comment JSX. inset:0 là ĐỦ để
+// phủ sát mép .sheet (vị trí absolute tính theo padding-box của ancestor
+// .sheet, tức bằng đúng toàn bộ .sheet, không cần trừ âm padding của nó —
+// bản trước dùng -14px/-16px/-16px/-16px, đẩy TRÀN ra ngoài rồi bị chính
+// overflow:hidden của .sheet cắt ngược lại, khiến nút đóng (top/right cố
+// định theo overlay) bị lẹm góc và nội dung dính sát mép, review bắt được).
 .hintOverlay {
   position: absolute;
-  top: -14px;
-  left: -16px;
-  right: -16px;
-  bottom: -16px;
+  inset: 0;
   z-index: 5;
   border-radius: 22px 22px 0 0;
   background-color: #eaf4fb;
@@ -694,7 +695,10 @@
 
 .hintOverlayLabel {
   align-self: center;
-  color: var(--meta-accent);
+  // v22 (sau feedback + review): var(--meta-accent) (#2f8fe0) quá nhạt trên
+  // nền overlay (#eaf4fb) lẫn trên nền trắng của .hintHowCard — đổi sang
+  // var(--grad-2) (#145da0, đậm hơn) cho rõ chữ hơn hẳn.
+  color: var(--grad-2);
   font-family: var(--font-sans);
   font-weight: 800;
   font-size: 11px;
@@ -726,7 +730,7 @@
 }
 
 .hintHowLabel {
-  color: var(--meta-accent);
+  color: var(--grad-2);
   font-family: var(--font-sans);
   font-weight: 800;
   font-size: 11px;
