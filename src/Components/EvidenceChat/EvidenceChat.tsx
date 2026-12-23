@@ -556,7 +556,11 @@ export default function EvidenceChat({
   // vi bản cũ (unlocked chỉ đổi bàn tay gợi ý).
   const pickChip = (choice: string) => {
     if (!round || phase !== "idle") return;
-    setShowHint(false);
+    // v24 (theo feedback — "hint bấm rồi thì box hint vẫn phải ở đó, không
+    // mất được"): TRƯỚC đây setShowHint(false) ở đây khiến bong bóng 💡 biến
+    // mất ngay khi gửi 1 đáp án SAI (vẫn cùng round, chưa sang câu mới) —
+    // giờ bỏ hẳn, bong bóng hint đứng yên tới khi thật sự sang round mới
+    // (resetForRound mới dọn showHint).
     if (dotsTimer.current) clearTimeout(dotsTimer.current);
     if (typeTimer.current) clearInterval(typeTimer.current);
     setPhase("typingMeDots");

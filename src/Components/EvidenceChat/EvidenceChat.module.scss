@@ -221,8 +221,15 @@
   // auto chỉ trên PHẦN TỬ ĐẦU TIÊN — vẫn đẩy nội dung ngắn xuống đáy y hệt,
   // nhưng không đụng tới justify-content nên cuộn lên/xuống bình thường khi
   // nội dung tràn.
+  // v24 (theo feedback — "cứ mỗi khi hiện text câu mới câu box cũ rất giật
+  // lag"): margin-top:auto được TÍNH LẠI NGAY LẬP TỨC (snap, không animation)
+  // mỗi khi tổng chiều cao nội dung đổi — lúc câu mới chưa tràn hết khung
+  // (còn đang neo đáy), mỗi dòng text mới "nhắn" ra lại khiến NGUYÊN khối
+  // lịch sử phía trên bị đẩy giật lên 1 phát, không mượt. Thêm transition
+  // cho margin-top để lần đẩy nào cũng trượt nhẹ thay vì snap.
   > :first-child {
     margin-top: auto;
+    transition: margin-top 0.25s ease;
   }
 }
 
@@ -296,10 +303,11 @@
   padding: 11px 15px;
   border-radius: 18px;
   border-bottom-left-radius: 4px;
-  // v20: vàng nhạt hơn hẳn (trước #fdecc8 đậm, khó đọc) — vẫn tông vàng cam
-  // khác biệt với bong bóng thường, nhưng dịu hơn.
-  background: #fff4de;
-  color: #8a6a2f;
+  // v24 (theo feedback — "chuyển về trắng"): đồng bộ với các bong bóng
+  // thường/thẻ câu hỏi (đã đổi trắng trước đó) thay vì tông vàng cam riêng —
+  // icon 💡 ở .hintMark vẫn đủ để phân biệt đây là gợi ý.
+  background: #fff;
+  color: #1c1c1e;
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 400;
