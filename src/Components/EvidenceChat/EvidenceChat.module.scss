@@ -224,6 +224,25 @@
   > :first-child {
     margin-top: auto;
   }
+
+  // v24 (theo feedback — "vẫn có vùng xanh bên dưới, đè lên câu hỏi, nên có
+  // 1 lớp overlay nhẹ che lên"): bong bóng/thẻ câu hỏi cuối cùng có thể bị
+  // CẮT PHẲNG ngay tại mép dưới của .log (trước khi chạm footerPanel) —
+  // lộ ra nền trời xanh cắt ngang giữa chữ. Thêm 1 lớp phủ trắng mờ dần,
+  // ĐỨNG YÊN (sticky, không cuộn theo nội dung) ở đáy khung cuộn — che
+  // mép cắt bằng 1 vệt mờ nhẹ thay vì cắt đột ngột.
+  &::after {
+    content: "";
+    position: sticky;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: block;
+    height: 28px;
+    margin-top: -28px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
+    pointer-events: none;
+  }
 }
 
 // Ghép 1 bubble (câu hỏi/đang nhập/gợi ý) với nút 💡 cạnh nó.
