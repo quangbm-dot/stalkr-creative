@@ -138,6 +138,27 @@
   font-size: 11.5px;
 }
 
+// v24 (theo design tham khảo): thanh N đoạn ngay dưới header — đoạn đã qua
+// (kể cả câu hiện tại) tô đậm xanh, còn lại mờ trắng trong suốt.
+.progressTrack {
+  flex: 0 0 auto;
+  width: 100%;
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+
+.progressSeg {
+  flex: 1 1 0;
+  height: 5px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.progressSegActive {
+  background: var(--meta-accent);
+}
+
 // v22: hàng icon trang trí (tym/folder/cờ) cạnh header — xem comment JSX,
 // không có logic thật phía sau, chỉ đứng cho giống khung game của video.
 .headerIcons {
@@ -232,32 +253,48 @@
   gap: 8px;
 }
 
-// v20: câu hỏi ĐANG cần trả lời — viền xanh đậm hơn bong bóng thường + badge
-// "?" đè góc trên-trái, giống video tham khảo đánh dấu rõ "đây là câu phải
-// trả lời" (khác với các bong bóng thuật chuyện thường không có viền/badge).
+// v20: câu hỏi ĐANG cần trả lời — viền xanh đậm hơn bong bóng thường, giống
+// video tham khảo đánh dấu rõ "đây là câu phải trả lời" (khác với các bong
+// bóng thuật chuyện thường không có viền).
 .questionBubbleWrap {
   position: relative;
 }
-// Selector kép để thắng ".replyThem" (khai báo SAU trong file, font-weight 400
-// + padding 11px) — trước đây ".questionBubble" đơn bị đè nên chữ không đậm.
+// Selector kép để thắng ".replyThem" (khai báo SAU trong file, font-weight 400)
+// — trước đây ".questionBubble" đơn bị đè nên chữ không đậm.
+// v24 (theo design tham khảo): viền xanh ĐẬM/rõ hơn hẳn (trước rgba mờ 0.35),
+// bỏ padding-top:16px (không còn badge đè góc ngoài cần chừa chỗ — nhãn
+// "? QUESTION 0N" giờ nằm NGAY TRONG thẻ, xem .qLabel bên dưới).
 .replyThem.questionBubble {
-  border: 1.5px solid rgba(47, 143, 224, 0.35);
-  padding-top: 16px;
+  border: 1.5px solid #2684fa;
   font-weight: 700;
 }
-.qMark {
-  position: absolute;
-  top: -10px;
-  left: 10px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--meta-accent);
-  color: #fff;
+
+// v24 (theo design tham khảo): nhãn "? QUESTION 0N" — thay cho badge pill
+// đè góc ngoài (.qMark cũ) — nằm làm dòng đầu tiên NGAY TRONG thẻ câu hỏi.
+.qLabel {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  color: var(--meta-accent);
   font-family: var(--font-sans);
   font-weight: 800;
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+.qLabelIcon {
+  flex: 0 0 auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--meta-accent);
+  color: #fff;
   font-size: 11px;
-  white-space: nowrap;
-  box-shadow: 0 2px 5px rgba(20, 40, 70, 0.25);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 // v20: gợi ý giờ là 1 tin nhắn trong khung chat (nền vàng cam, khác hẳn màu
@@ -314,34 +351,53 @@
   box-shadow: 0 2px 5px rgba(20, 40, 70, 0.2);
 }
 
-// v24 (theo yêu cầu người dùng): còn 3 đáp án (không phải 4) — xếp dọc 1
-// cột thay vì lưới 2x2 (3 ô trong lưới 2 cột sẽ lẻ 1 ô dòng dưới, lệch
-// trái, không cân đối). Bấm 1 dòng chỉ ĐIỀN chữ vào ô nhập bên dưới
-// (không gửi luôn — xem onClick trong .tsx), gửi thật qua Enter/nút ➤.
-.choicesWrap {
+// v24 (theo design tham khảo): .choicesWrap + .typedRow giờ nằm chung
+// trong 1 panel TRẮNG đứng yên dưới đáy popup (bottom sheet), tách biệt
+// khỏi nền trời xanh của .log phía trên.
+.footerPanel {
+  flex: 0 0 auto;
   width: 100%;
   margin-top: 10px;
-  flex-shrink: 0;
+  padding: 12px 14px 14px;
+  border-radius: 22px 22px 0 0;
+  background: #fff;
+  box-shadow: 0 -6px 22px rgba(52, 121, 178, 0.12);
 }
 
-// Hàng nhãn "Quick replies" + nút mũi tên thu gọn/mở khối đáp án — bấm
+// v24 (theo yêu cầu người dùng): còn 3 đáp án (không phải 4) — xếp dọc 1
+// cột. Bấm 1 dòng chỉ ĐIỀN chữ vào ô nhập bên dưới (không gửi luôn — xem
+// onClick trong .tsx), gửi thật qua Enter/nút ➤.
+.choicesWrap {
+  width: 100%;
+}
+
+// Hàng nhãn "⚡ Quick replies" + nút mũi tên thu gọn/mở khối đáp án — bấm
 // mũi tên hoặc TỰ ĐỘNG thu gọn khi người chơi cuộn tay xem lại câu hỏi cũ
 // (xem handleUserScrollGesture trong .tsx).
 .choicesToggle {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 2px;
-  color: var(--meta-accent);
+  gap: 7px;
+  width: 100%;
+  padding: 2px 2px 10px;
+  border: none;
+  background: none;
+  color: #132b50;
   font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.2px;
+  font-weight: 750;
+  font-size: 15px;
+  letter-spacing: -0.2px;
   cursor: pointer;
 
-  svg {
-    transition: transform 0.2s ease;
+  // Nút mũi tên đẩy sát mép phải, tia sét + chữ "Quick replies" đứng sát
+  // mép trái — đúng bố cục hàng nhãn của ảnh mẫu.
+  svg:last-child {
+    margin-left: auto;
   }
+}
+
+.choicesToggleIcon {
+  transition: transform 0.2s ease;
 }
 
 .choicesToggleIconOpen {
@@ -353,11 +409,7 @@
   flex-direction: column;
   gap: 8px;
   width: 100%;
-  // v20 FIX QUAN TRỌNG (vẫn giữ nguyên lý do): .choices là item bên trong
-  // .log (flex column) — không có flex-shrink:0 thì thuật toán flex-shrink
-  // có thể co khối này gần về 0 khi .log tràn nội dung, xem lịch sử lỗi
-  // "Q2 che mất đáp án" ở các bản trước.
-  flex-shrink: 0;
+  margin-bottom: 14px;
 }
 
 // v24: chọn SAI không ẩn/thu nhỏ khỏi danh sách nữa — giữ nguyên 3 dòng ở
@@ -367,16 +419,16 @@
 .chip {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
+  gap: 12px;
+  min-height: 46px;
   padding: 10px 14px;
-  border-radius: 14px;
-  border: 1px solid rgba(47, 143, 224, 0.22);
-  background: rgba(255, 255, 255, 0.72);
-  color: var(--meta-accent);
+  border-radius: 15px;
+  border: 1px solid #cfe6ff;
+  background: #eaf5ff;
+  color: #095fc8;
   font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 650;
+  font-size: 15px;
   line-height: 1.25;
   text-align: left;
   cursor: pointer;
@@ -393,8 +445,8 @@
 // đậm hơn hẳn 1 chip thường, để người chơi thấy rõ đang chọn dòng nào
 // trước khi bấm ➤ gửi thật (giống trạng thái aria-pressed của bản mẫu).
 .chip.chipSelected {
-  background: rgba(47, 143, 224, 0.18);
-  border-color: var(--meta-accent);
+  background: #cce7ff;
+  border-color: #398dff;
 }
 
 // Selector kép ".chip.xxx" để thắng ".chip:disabled" (cùng lúc nút này
@@ -412,14 +464,16 @@
   pointer-events: none;
 }
 
+// v24 (theo design tham khảo): badge chữ cái (A/B/C) bo góc vuông, không
+// còn số tròn (1/2/3) — thay cho .chipNum cũ.
 .chipNum {
   flex: 0 0 auto;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: rgba(47, 143, 224, 0.14);
-  color: var(--meta-accent);
-  font-size: 10px;
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  background: var(--meta-accent);
+  color: #fff;
+  font-size: 12px;
   font-weight: 800;
   display: flex;
   align-items: center;

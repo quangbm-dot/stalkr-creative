@@ -730,8 +730,10 @@ export default function EvidenceChat({
 
           <div className={styles.headerText}>
             {round && <span className={styles.headerName}>{round.informant.name}</span>}
+            {/* v24 (theo design tham khảo): "Question X of Y" thay vì
+                "Question X/Y". */}
             <span className={styles.headerSubtitle}>
-              Question {roundIndex + 1}/{caseData.evidenceTotal}
+              Question {roundIndex + 1} of {caseData.evidenceTotal}
             </span>
           </div>
 
@@ -744,6 +746,17 @@ export default function EvidenceChat({
               <span>3</span>
             </span>
           </div>
+        </div>
+
+        {/* v24 (theo design tham khảo): thanh tiến trình N đoạn ngay dưới
+            header — đoạn ĐÃ qua (kể cả câu đang làm) tô đậm, còn lại mờ. */}
+        <div className={styles.progressTrack} aria-hidden="true">
+          {Array.from({ length: caseData.evidenceTotal }).map((_, i) => (
+            <span
+              key={i}
+              className={`${styles.progressSeg} ${i <= roundIndex ? styles.progressSegActive : ""}`}
+            />
+          ))}
         </div>
 
         {/* v20: tạm ẩn thanh QA Back/Skip (nút vàng) để review UI thật cho
@@ -800,10 +813,14 @@ export default function EvidenceChat({
                   {lines.map((line, li) =>
                     li === lines.length - 1 ? (
                       <div key={li} className={styles.questionBubbleWrap}>
-                        <span className={styles.qMark}>
-                          Q{h.roundNum}/{caseData.evidenceTotal}
-                        </span>
                         <div className={`${styles.replyThem} ${styles.questionBubble} ${styles.noEntrance}`}>
+                          {/* v24 (theo design tham khảo): nhãn "? QUESTION 0N"
+                              nằm NGAY TRONG thẻ câu hỏi, thay cho badge pill
+                              đè góc ngoài trước đây. */}
+                          <div className={styles.qLabel}>
+                            <span className={styles.qLabelIcon}>?</span>
+                            QUESTION {String(h.roundNum).padStart(2, "0")}
+                          </div>
                           {line}
                         </div>
                       </div>
@@ -856,14 +873,18 @@ export default function EvidenceChat({
               }
               return (
                 <div key={`${i}-shown`} className={styles.bubbleRow}>
-                  {/* v20: câu hỏi ĐANG cần trả lời — badge "Qx/y" đè góc
-                      (giống đúng kiểu ảnh tham khảo) + viền xanh, tách biệt
-                      hẳn với bong bóng thường. */}
+                  {/* v20: câu hỏi ĐANG cần trả lời — viền xanh đậm, tách
+                      biệt hẳn với bong bóng thường. v24: nhãn đổi sang
+                      "? QUESTION 0N" nằm trong thẻ (xem comment ở nhánh
+                      history phía trên). */}
                   <div className={styles.questionBubbleWrap}>
-                    <span className={styles.qMark}>
-                      Q{roundIndex + 1}/{caseData.evidenceTotal}
-                    </span>
-                    <div className={`${styles.replyThem} ${styles.questionBubble}`}>{line}</div>
+                    <div className={`${styles.replyThem} ${styles.questionBubble}`}>
+                      <div className={styles.qLabel}>
+                        <span className={styles.qLabelIcon}>?</span>
+                        QUESTION {String(roundIndex + 1).padStart(2, "0")}
+                      </div>
+                      {line}
+                    </div>
                   </div>
                 </div>
               );
@@ -889,77 +910,6 @@ export default function EvidenceChat({
                     </button>
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* v20: 4 đáp án mẫu gộp chung 1 khối nhẹ, đánh số 1-4, đứng sát
-                ngay trên ô nhập. Hiện LẦN LƯỢT từng đáp án 1 (chipsRevealed,
-                xem effect ở trên) thay vì bật nguyên khối cùng lúc — tránh
-                cảm giác đột ngột ngay sau khi câu hỏi vừa gõ-từ-từ xong.
-                Bấm 1 dòng = "gõ hộ" vào ô nhập rồi tự gửi; gõ tay + Enter/nút
-                gửi cũng nộp y hệt, luôn bấm/gõ được (unlocked chỉ đổi bàn tay
-                gợi ý ở dưới, y hệt bản cũ).
-                Cả khối chỉ ẩn hẳn khi ĐÃ ĐÚNG (round xong, sang câu mới).
-                Chọn SAI thì khối vẫn đứng nguyên — chỉ riêng đáp án vừa bấm
-                chuyển đỏ (trùng lúc bong bóng dưới cũng đỏ), giữ đỏ hết
-                WRONG_HOLD_MS+WRONG_REPLY_MS rồi ẩn dần (thu nhỏ mượt, không
-                unmount đột ngột) đúng MỖI đáp án đó — các đáp án còn lại vẫn
-                đứng yên, chọn tiếp được ngay, không phải chờ cả khối ẩn/hiện
-                lại như trước. */}
-            {/* v24 (theo yêu cầu người dùng, dựa theo chat.html tham khảo):
-                bấm 1 chip chỉ ĐIỀN đáp án vào ô nhập bên dưới (setTypedValue),
-                KHÔNG gửi luôn — gửi thật vẫn qua nút ➤/Enter (submitTyped),
-                y hệt lúc gõ tay. Chỉ còn 3 đáp án hiện ra (displayedChoices)
-                thay vì 4. Cả khối bọc trong .choicesWrap có nút mũi tên để
-                thu gọn/mở lại (xem handleUserScrollGesture ở trên). */}
-            {questionShown && !answeredCorrectly && (
-              <div className={styles.choicesWrap}>
-                <button
-                  type="button"
-                  className={styles.choicesToggle}
-                  onClick={() => setAnswersCollapsed((c) => !c)}
-                  aria-label={answersCollapsed ? "Show answers" : "Hide answers"}
-                >
-                  <span>Quick replies</span>
-                  <svg
-                    viewBox="0 0 24 24"
-                    width="13"
-                    height="13"
-                    fill="none"
-                    className={!answersCollapsed ? styles.choicesToggleIconOpen : ""}
-                  >
-                    <path
-                      d="M5 9l7 7 7-7"
-                      stroke="currentColor"
-                      strokeWidth="2.4"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-                {!answersCollapsed && (
-                  <div className={styles.choices}>
-                    {displayedChoices.slice(0, chipsRevealed).map((c, i) => {
-                      const isWrongFlash = (phase === "wrongShown" || phase === "wrongReplying") && sentText === c;
-                      const isFaded = triedWrong.has(c);
-                      const isSelected = typedValue === c && !isWrongFlash && !isFaded;
-                      return (
-                        <button
-                          key={c}
-                          type="button"
-                          className={`${styles.chip} ${isWrongFlash ? styles.chipWrongFlash : ""} ${
-                            isFaded ? styles.chipFaded : ""
-                          } ${isSelected ? styles.chipSelected : ""}`}
-                          disabled={phase !== "idle" || isFaded}
-                          onClick={() => setTypedValue(c)}
-                        >
-                          <span className={styles.chipNum}>{i + 1}</span>
-                          {c}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
               </div>
             )}
 
@@ -1037,17 +987,87 @@ export default function EvidenceChat({
             biến mất cùng lúc làm layout giật xuống). Chỉ chat/đáp án bên
             trên mới đổi theo state, phần khung UI (header, nút này) đứng yên.
             Về chức năng nó vẫn chỉ là handleDismiss — thu gọn/đóng popup. */}
-        {/* v22: ô gõ đáp án thật — song song với chip bên trong .log phía
-            trên (gõ tay HOẶC bấm chip đều trả lời được), theo đúng khung
-            "Your Answer..." của video tham khảo. Đặt ở ĐÂY (ngoài .log, cố
-            định cùng header/nút snoop) chứ không phải trong khung chat
-            cuộn — review bản trước đặt nhầm trong .log khiến nó cuộn mất
-            theo lịch sử chat, nằm giữa đoạn hội thoại thay vì đứng yên dưới
-            đáy. LUÔN mount sẵn (disabled khi không phải lúc trả lời) thay vì
-            gắn/gỡ theo điều kiện, giống đúng lý do nút snoop bên dưới cũng
-            luôn đứng yên — tránh giật layout. Không autoFocus — tránh bàn
-            phím tự bật lên ngay khi câu hỏi vừa hiện. */}
+        {/* v24 (theo design tham khảo): .choicesWrap + .typedRow giờ gộp
+            chung trong 1 panel TRẮNG đứng yên (.footerPanel) — tách biệt
+            hẳn khỏi nền trời xanh của .log phía trên, giống đúng khung
+            "bottom sheet" của ảnh mẫu, thay vì nằm lẫn trong khung chat
+            cuộn như bản trước (khiến đáp án cuộn mất theo lịch sử chat). */}
         {round && (
+          <div className={styles.footerPanel}>
+            {/* v20: 4 đáp án mẫu gộp chung 1 khối nhẹ, đánh số 1-4, đứng sát
+                ngay trên ô nhập. Hiện LẦN LƯỢT từng đáp án 1 (chipsRevealed,
+                xem effect ở trên) thay vì bật nguyên khối cùng lúc — tránh
+                cảm giác đột ngột ngay sau khi câu hỏi vừa gõ-từ-từ xong.
+                Cả khối chỉ ẩn hẳn khi ĐÃ ĐÚNG (round xong, sang câu mới).
+                Chọn SAI thì khối vẫn đứng nguyên — chỉ riêng đáp án vừa bấm
+                chuyển đỏ (trùng lúc bong bóng dưới cũng đỏ), giữ đỏ hết
+                WRONG_HOLD_MS+WRONG_REPLY_MS rồi mờ xám đứng yên tại chỗ. */}
+            {/* v24 (theo yêu cầu người dùng, dựa theo chat.html tham khảo):
+                bấm 1 chip chỉ ĐIỀN đáp án vào ô nhập bên dưới (setTypedValue),
+                KHÔNG gửi luôn — gửi thật vẫn qua nút ➤/Enter (submitTyped),
+                y hệt lúc gõ tay. Chỉ còn 3 đáp án hiện ra (displayedChoices)
+                thay vì 4. Cả khối bọc trong .choicesWrap có nút mũi tên để
+                thu gọn/mở lại (xem handleUserScrollGesture ở trên). */}
+            {questionShown && !answeredCorrectly && (
+              <div className={styles.choicesWrap}>
+                <button
+                  type="button"
+                  className={styles.choicesToggle}
+                  onClick={() => setAnswersCollapsed((c) => !c)}
+                  aria-label={answersCollapsed ? "Show answers" : "Hide answers"}
+                >
+                  <svg viewBox="0 0 18 22" width="13" height="15" fill="var(--meta-accent)">
+                    <path d="M10 0 0 13h7L6 22 18 8h-8Z" />
+                  </svg>
+                  <span>Quick replies</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="13"
+                    height="13"
+                    fill="none"
+                    className={`${styles.choicesToggleIcon} ${!answersCollapsed ? styles.choicesToggleIconOpen : ""}`}
+                  >
+                    <path
+                      d="M5 9l7 7 7-7"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+                {!answersCollapsed && (
+                  <div className={styles.choices}>
+                    {displayedChoices.slice(0, chipsRevealed).map((c, i) => {
+                      const isWrongFlash = (phase === "wrongShown" || phase === "wrongReplying") && sentText === c;
+                      const isFaded = triedWrong.has(c);
+                      const isSelected = typedValue === c && !isWrongFlash && !isFaded;
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          className={`${styles.chip} ${isWrongFlash ? styles.chipWrongFlash : ""} ${
+                            isFaded ? styles.chipFaded : ""
+                          } ${isSelected ? styles.chipSelected : ""}`}
+                          disabled={phase !== "idle" || isFaded}
+                          onClick={() => setTypedValue(c)}
+                        >
+                          <span className={styles.chipNum}>{String.fromCharCode(65 + i)}</span>
+                          {c}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* v22: ô gõ đáp án thật — song song với chip bên trên (gõ tay
+                HOẶC bấm chip đều trả lời được), theo đúng khung "Your
+                Answer..." của video tham khảo. LUÔN mount sẵn (disabled khi
+                không phải lúc trả lời) thay vì gắn/gỡ theo điều kiện —
+                tránh giật layout. Không autoFocus — tránh bàn phím tự bật
+                lên ngay khi câu hỏi vừa hiện. */}
           <div className={styles.typedRow}>
             {/* v22: nút mắt — lối vào RIÊNG cho overlay "Reveal Hint" đầy đủ
                 (đáp án + hướng dẫn). KHÁC với nút 💡 cạnh nó — nút đó chỉ mở
@@ -1112,6 +1132,7 @@ export default function EvidenceChat({
             >
               ➤
             </button>
+          </div>
           </div>
         )}
 
