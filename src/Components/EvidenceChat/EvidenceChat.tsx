@@ -193,10 +193,11 @@ const QUESTION_GAP_MS = 280;
 // v20: 4 đáp án gợi ý hiện LẦN LƯỢT từng cái một (không bật hết 1 lúc cả
 // khối) — mỗi đáp án cách nhau nhịp này.
 const CHIP_REVEAL_STAGGER_MS = 160;
-// v22: khối chip bị ẩn (false && ...) — tắt luôn effect tick dần
-// chipsRevealed theo, không thì nó vẫn chạy nền + kéo .log tự scroll xuống
-// đáy mỗi tick dù không có gì đổi trên màn hình (review bắt được).
-const CHIPS_HIDDEN = true;
+// v24 (theo yêu cầu người dùng): bật lại khối chip — không còn ô gõ tay
+// nữa, người chơi CHỈ bấm chọn 1 trong 4 đáp án hiện thẳng trong khung
+// chat. Hằng số giữ lại (thay vì xoá hẳn điều kiện) để còn chỗ bật/tắt
+// nhanh nếu sau này cần quay lại ô gõ tay.
+const CHIPS_HIDDEN = false;
 // v22 (fix theo feedback, bản cuối): 2 cơ chế gợi ý TÁCH RIÊNG hoàn toàn,
 // không dùng chung ngân sách:
 // - 💡 hint (bong bóng vàng nhỏ): mỗi CÂU chỉ dùng được 1 lần (dùng xong
@@ -871,13 +872,9 @@ export default function EvidenceChat({
                 unmount đột ngột) đúng MỖI đáp án đó — các đáp án còn lại vẫn
                 đứng yên, chọn tiếp được ngay, không phải chờ cả khối ẩn/hiện
                 lại như trước. */}
-            {/* v22: ẩn khối chip gợi ý — ô "Your Answer..." giờ luôn hiện
-                sẵn nên không cần hiện cả 2 cùng lúc nữa (theo đúng ý người
-                dùng, và đúng khung chỉ-có-ô-gõ của video tham khảo). Giữ
-                nguyên code/logic chip bên dưới (chỉ thêm `false &&`) — dễ
-                bật lại nếu sau này cần, không xoá hẳn pipeline đang hoạt
-                động tốt. */}
-            {false && questionShown && !answeredCorrectly && (
+            {/* v24: bật lại khối chip — đây giờ là CÁCH TRẢ LỜI DUY NHẤT,
+                thay cho ô gõ tay (đã ẩn ở .typedRow bên dưới). */}
+            {questionShown && !answeredCorrectly && (
               <div className={styles.choices}>
                 {round.choices.slice(0, chipsRevealed).map((c, i) => {
                   const isWrongFlash = (phase === "wrongShown" || phase === "wrongReplying") && sentText === c;
@@ -1000,22 +997,28 @@ export default function EvidenceChat({
               👁
               {revealUsesLeft > 0 && <span className={styles.typedHintBadge}>{revealUsesLeft}</span>}
             </button>
-            <input
-              type="text"
-              className={styles.typedInput}
-              placeholder="Your Answer..."
-              value={typedValue}
-              maxLength={40}
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              disabled={phase !== "idle" || !questionShown || answeredCorrectly}
-              onChange={(e) => setTypedValue(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.nativeEvent.isComposing) submitTyped();
-              }}
-            />
+            {/* v24: ẩn ô gõ tay + nút gửi — đáp án giờ chọn bằng chip ở
+                khối .choices trong .log phía trên, không gõ tay nữa. Giữ
+                nguyên code/logic (typedValue/submitTyped, chỉ bọc
+                `false &&`) để dễ bật lại nếu sau này cần. */}
+            {false && (
+              <input
+                type="text"
+                className={styles.typedInput}
+                placeholder="Your Answer..."
+                value={typedValue}
+                maxLength={40}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                disabled={phase !== "idle" || !questionShown || answeredCorrectly}
+                onChange={(e) => setTypedValue(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) submitTyped();
+                }}
+              />
+            )}
             {/* v22: nút gợi ý — CHỈ mở bong bóng gợi ý nhỏ (nền vàng) ngay
                 dưới câu hỏi, không mở overlay lớn (đó là việc của nút mắt
                 riêng). */}
@@ -1036,15 +1039,19 @@ export default function EvidenceChat({
                   hintUsesLeft = 0 thật sự (hết sạch ngân sách). */}
               {hintUsesLeft > 0 && <span className={styles.typedHintBadge}>{hintUsesLeft}</span>}
             </button>
-            <button
-              type="button"
-              className={styles.typedSend}
-              disabled={phase !== "idle" || !questionShown || answeredCorrectly || !typedValue.trim()}
-              onClick={submitTyped}
-              aria-label="Send answer"
-            >
-              ➤
-            </button>
+            {/* v24: ẩn luôn nút gửi cùng với ô nhập ở trên (submitTyped chỉ
+                còn dùng trong nhánh false && input phía trên). */}
+            {false && (
+              <button
+                type="button"
+                className={styles.typedSend}
+                disabled={phase !== "idle" || !questionShown || answeredCorrectly || !typedValue.trim()}
+                onClick={submitTyped}
+                aria-label="Send answer"
+              >
+                ➤
+              </button>
+            )}
           </div>
         )}
 

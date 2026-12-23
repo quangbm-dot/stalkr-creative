@@ -314,73 +314,48 @@
   box-shadow: 0 2px 5px rgba(20, 40, 70, 0.2);
 }
 
-// v20: 4 đáp án gộp chung 1 khối nhẹ duy nhất (viền mỏng + nền hơi trong
-// suốt, không bóng đổ nặng như 4 thẻ rời trước đây) — đứng sát ô nhập bên
-// dưới, đọc như 1 bảng gợi ý CHO ô nhập chứ không phải 4 nút riêng lẻ.
+// v24 (theo yêu cầu người dùng): không còn ô gõ tay — 4 đáp án là cách trả
+// lời DUY NHẤT nên đổi từ danh sách xếp chồng (1 cột, viền ngăn cách) sang
+// lưới 2x2 gọn, mỗi đáp án 1 nút rời bo góc — nhỏ gọn, dễ quét mắt + dễ bấm
+// hơn (ô bấm to, tách biệt rõ ràng) so với danh sách dài trước đây.
 .choices {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
   width: 100%;
   margin-top: 10px;
-  border-radius: 16px;
-  border: 1px solid rgba(47, 143, 224, 0.18);
-  background: rgba(255, 255, 255, 0.55);
-  overflow: hidden;
-  // v20 FIX QUAN TRỌNG: .choices là flex item bên trong .log (flex column).
-  // Có overflow:hidden khiến "automatic minimum size" của riêng nó thành 0
-  // theo spec flexbox (item nào overflow khác visible thì bỏ qua kích
-  // thước nội dung khi tính min-size) — khi nội dung .log tràn (cần cuộn),
-  // thuật toán flex-shrink chỉ có MỖI .choices là "được phép" co xuống
-  // dưới cả kích thước nội dung thật của nó (còn các bubble khác không có
-  // overflow nên vẫn giữ nguyên size) → toàn bộ phần co lại dồn hết vào
-  // .choices, có lúc co gần về 0 (4 đáp án vẫn "có" trong DOM, đo được vị
-  // trí, nhưng bị cắt mất gần hết vì cha nó cao ~0px) — đúng hệt ảnh/báo
-  // cáo "Q2 che mất đáp án" / click trượt vào nút snoop phía dưới. Chặn
-  // bằng flex-shrink:0 — khối này giữ nguyên kích thước thật, phần dư thừa
-  // (nếu có) do .log tự cuộn lo, không phải .choices tự co.
+  // v20 FIX QUAN TRỌNG (vẫn giữ nguyên lý do dù đổi sang grid): .choices là
+  // item bên trong .log (flex column) — không có flex-shrink:0 thì thuật
+  // toán flex-shrink có thể co khối này gần về 0 khi .log tràn nội dung,
+  // xem lịch sử lỗi "Q2 che mất đáp án" ở các bản trước.
   flex-shrink: 0;
 }
 
-// v20: chọn SAI không còn ẩn cả khối — chỉ riêng đáp án vừa bấm chuyển đỏ
-// (.chipWrongFlash, cùng lúc bong bóng dưới cũng đỏ) rồi tự mờ dần
-// (.chipFaded, CHỈ đổi opacity — không đụng max-height/padding nữa, vì co
-// kéo kích thước làm 3 đáp án còn lại bị đẩy dịch chuyển theo từng khung
-// hình, đó mới là thứ gây cảm giác giật, không phải bản thân việc ẩn).
-// v20: trước đây bỏ hẳn hiệu ứng co kích thước vì co/mở bị giật — hoá ra
-// nguyên nhân giật thật sự là lỗi flexbox ở .choices (xem comment ở
-// .choices phía trên, đã fix bằng flex-shrink:0), KHÔNG phải do bản thân
-// animation max-height. Giờ .choices đã có flex-shrink:0 nên an toàn để
-// co lại mượt mà, tránh để lại 1 khoảng trống rỗng giữa danh sách sau khi
-// 1 đáp án bị ẩn (như ảnh báo lỗi) — overflow:hidden ở ĐÂY không còn nằm
-// trong 1 flex container bị ép co nữa nên không tái phát lỗi cũ.
+// v24: chọn SAI không còn thu nhỏ/ẩn khỏi lưới nữa (grid 2x2 co ô sẽ làm 3
+// ô còn lại TRÁM VÀO chỗ trống → nhảy vị trí, dễ bấm nhầm ô khác ngay sau
+// khi vừa sai) — giữ nguyên 4 ô ở đúng vị trí suốt round, đáp án sai chỉ
+// chớp đỏ (.chipWrongFlash) rồi mờ xám đứng yên tại chỗ (.chipFaded),
+// không bấm lại được nữa nhưng vẫn chiếm đúng ô cũ.
 .chip {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 11px 14px;
-  border: none;
-  border-top: 1px solid rgba(47, 143, 224, 0.14);
-  background: transparent;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(47, 143, 224, 0.22);
+  background: rgba(255, 255, 255, 0.72);
   color: var(--meta-accent);
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 14px;
-  text-align: left;
+  font-size: 13px;
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
-  overflow: hidden;
-  max-height: 60px;
-  transition: max-height 0.3s ease, opacity 0.3s ease, padding 0.3s ease, border-top-width 0.3s ease,
-    background-color 0.25s ease, color 0.25s ease;
-  // v20: mỗi đáp án mount ra CHỈ fade opacity (không trượt translateY như
-  // .replyThem/.replyMe dùng chung "replyIn") — vì đây là item trong 1
-  // DANH SÁCH xếp chồng có viền ngăn cách (.choices), trượt lên từ dưới
-  // trong lúc các đáp án LÂN CẬN đã đứng yên nhìn như bị "nhảy/giật" so với
-  // viền cố định; chỉ đổi opacity cho mượt, không đổi vị trí.
+  transition: opacity 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
   animation: chipIn 0.3s ease-out;
 
-  &:first-child {
-    border-top: none;
-  }
   &:disabled {
     opacity: 0.45;
     cursor: default;
@@ -388,31 +363,28 @@
 }
 
 // Selector kép ".chip.xxx" để thắng ".chip:disabled" (cùng lúc nút này
-// cũng bị disabled khi đang chớp đỏ/đã ẩn) — không thì bị đè mờ 0.45 theo
-// disabled, mất màu đỏ rõ hoặc không ẩn hẳn về 0 được.
+// cũng bị disabled khi đang chớp đỏ/đã mờ) — không thì bị đè mờ 0.45 theo
+// disabled, mất màu đỏ rõ.
 .chip.chipWrongFlash {
   opacity: 1;
   background: #fde3e9;
+  border-color: var(--ios-red);
   color: var(--ios-red);
 }
 
 .chip.chipFaded {
-  max-height: 0;
-  opacity: 0;
-  padding-top: 0;
-  padding-bottom: 0;
-  border-top-width: 0;
+  opacity: 0.35;
   pointer-events: none;
 }
 
 .chipNum {
   flex: 0 0 auto;
-  width: 19px;
-  height: 19px;
+  width: 17px;
+  height: 17px;
   border-radius: 50%;
   background: rgba(47, 143, 224, 0.14);
   color: var(--meta-accent);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
   display: flex;
   align-items: center;
@@ -453,12 +425,14 @@
   color: var(--ios-red);
 }
 
-// v22: ô gõ đáp án thật — song song với .choices phía trên, cùng tông màu
-// nhạt/chữ xanh (var(--meta-accent)) như .chip/.snoopBtn ở trên/dưới.
+// v24: không còn ô gõ tay (.typedInput/.typedSend ẩn) — hàng này giờ chỉ
+// còn 2 nút tròn (mắt + 💡), căn giữa thay vì dồn sát trái như lúc còn ô
+// nhập chiếm hết chỗ trống bên phải.
 .typedRow {
   display: flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 20px;
   width: 100%;
   margin-top: 10px;
   flex: 0 0 auto;
