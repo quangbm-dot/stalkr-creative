@@ -621,9 +621,18 @@
   text-align: center;
 }
 
+// v24 (theo feedback — "nền dưới nút keep snooping cần cùng nền với quick
+// replies, nút thì đổi màu gì cũng được"): trước đây .snoopWrap không có
+// nền riêng, để lộ nền trời xanh của .sheet phía sau/dưới nút — bọc trắng
+// bleed hết cỡ (sát 2 mép + xuống tận đáy .sheet, bù lại padding 16px
+// đáy của .sheet) nối liền 1 khối trắng với .footerPanel ngay phía trên,
+// không còn khe hở lộ nền xanh giữa 2 khối nữa.
 .snoopWrap {
   position: relative;
-  width: 100%;
+  width: calc(100% + 32px);
+  margin: 0 -16px -16px;
+  padding: 0 16px 16px;
+  background: #fff;
   flex: 0 0 auto;
 }
 
@@ -662,11 +671,12 @@
   margin-top: 14px;
   padding: 12px;
   border-radius: 20px;
-  border: 1px solid rgba(11, 31, 58, 0.1);
-  // v24 (theo feedback — "2 cái nền này cần đồng bộ màu"): trắng ĐẶC thay
-  // vì trắng mờ 85% — đứng ngay dưới .footerPanel (trắng đặc) nên 2 sắc
-  // trắng khác nhau tạo ranh giới lệch tông rõ rệt ở khe hở giữa 2 khối.
-  background: #fff;
+  // v24 (theo feedback — "nền dưới nút giờ cùng màu trắng với quick
+  // replies rồi, nút thì đổi màu gì cũng được"): .snoopWrap giờ nền trắng
+  // đặc (xem .snoopWrap) — nếu nút cũng trắng sẽ lẫn mất vào nền, đổi sang
+  // xanh nhạt cùng tông với .chip để vẫn nổi rõ là 1 nút bấm được.
+  border: 1px solid #cfe6ff;
+  background: #eaf5ff;
   color: var(--meta-accent);
   font-family: var(--font-sans);
   font-weight: 700;
