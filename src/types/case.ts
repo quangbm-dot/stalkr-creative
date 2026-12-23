@@ -245,6 +245,12 @@ export interface EvidenceRound {
   /** v10: có mảng này thì EvidenceChat hiện ô gõ chữ thay vì nút chọn —
    *  so khớp (bỏ hoa/thường, khoảng trắng, dấu câu) với từng biến thể ở đây. */
   answerVariants?: string[];
+  /** v24 (cliffhanger case 03): câu CUỐI của 1 case dạng "teaser" — bấm
+   *  đáp án nào (đúng hay sai) cũng KHÔNG báo đúng/sai (không confetti,
+   *  không tô xanh bong bóng), chỉ chạy đúng câu correctReply (dòng
+   *  cliffhanger) rồi đi thẳng vào EndCard — giữ nguyên cảm giác "gần như
+   *  lộ đáp án rồi" nhưng không xác nhận, buộc tải app mới biết chắc. */
+  noEvaluate?: boolean;
 }
 
 /**

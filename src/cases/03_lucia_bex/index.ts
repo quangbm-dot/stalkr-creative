@@ -24,6 +24,12 @@ export default buildCase("03_lucia_bex", data as unknown as PhoneJson, images, {
       hintApp: "revolut",
       easyQuestion: "Open RevoBank and sort her payments — who received her biggest single payment this month?",
       easyHint: "RevoBank → her transaction history → the single largest payment on the list — it's not a normal purchase.",
+      // v24 (theo yêu cầu người dùng): đây là câu CUỐI còn lại sau khi
+      // Safari bị lọc bỏ (MISSING_APPS) — bấm đáp án nào (đúng hay sai)
+      // cũng không báo đúng/sai, chỉ chạy thẳng finalReply (dòng
+      // cliffhanger "Dunmore County Clerk ba bang xa...") rồi vào EndCard
+      // luôn — giữ cảm giác "gần như lộ rồi" nhưng buộc tải app mới chắc.
+      noEvaluate: true,
     },
     { hintApp: "safari" },
   ],

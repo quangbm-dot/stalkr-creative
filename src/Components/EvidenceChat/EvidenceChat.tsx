@@ -293,6 +293,11 @@ export default function EvidenceChat({
   const isLastRound = roundIndex === rounds.length - 1;
   // Đúng và đã/đang hiện lời đáp thật — tương đương correctPick trước đây.
   const answeredCorrectly = phase === "correctTyping" || phase === "correctDone";
+  // v24: câu "teaser" cuối (round.noEvaluate) — vẫn đi qua đúng luồng
+  // "đúng" bên dưới (để tự động sang EndCard) nhưng KHÔNG được xác nhận
+  // true/false ra UI (không tô xanh, không confetti) — xem evaluate() và
+  // chỗ dùng showCorrectTint bên dưới.
+  const showCorrectTint = answeredCorrectly && !round?.noEvaluate;
   // v20: tách round.prompt thành nhiều dòng (data gốc ngăn cách bằng "\n") —
   // mỗi dòng "nhắn" thành 1 bong bóng riêng (xem lineIndex ở trên).
   const promptLines = round ? splitLongLines(round.prompt.split("\n").filter((l) => l.trim())) : [];
@@ -509,10 +514,14 @@ export default function EvidenceChat({
   // sau 1 nhịp "đang nhập" thay vì đổi ngay lập tức.
   const evaluate = (choice: string) => {
     if (!round) return;
+    // v24: câu teaser (round.noEvaluate) — BẤT KỂ đáp án nào cũng đi theo
+    // nhánh "đúng" bên dưới (để tự chạy correctReply rồi sang EndCard),
+    // không so khớp normalizeAnswer thật sự — xem showCorrectTint ở trên
+    // để biết phần nào trong nhánh này bị tắt riêng cho round này.
     // v22: so khớp chuẩn hoá (xem normalizeAnswer) — cho phép đáp án gõ tay
     // sai hoa/thường hay thừa khoảng trắng vẫn tính đúng; chip gửi nguyên
     // văn round.correct nên không đổi hành vi cũ của chip.
-    if (normalizeAnswer(choice) === normalizeAnswer(round.correct)) {
+    if (round.noEvaluate || normalizeAnswer(choice) === normalizeAnswer(round.correct)) {
       onEvidenceFound();
 
       const pct = ((roundIndex + 1) / caseData.evidenceTotal) * 100;
@@ -528,8 +537,12 @@ export default function EvidenceChat({
       // trước khi tự chuyển câu (correctTyping 900ms + correctDone chờ
       // NEXT_DELAY_MS) vẫn thừa dư để confetti tắt hẳn TRƯỚC khi câu mới
       // hiện, dù vậy vẫn reset cứng ở effect roundIndex phía trên cho chắc.
-      setShowConfetti(true);
-      setTimeout(() => setShowConfetti(false), 1800);
+      // v24: câu teaser không confetti — confetti tự nó đã là 1 cách "báo
+      // đúng", đúng cái cần tránh ở round này.
+      if (!round.noEvaluate) {
+        setShowConfetti(true);
+        setTimeout(() => setShowConfetti(false), 1800);
+      }
 
       // v20: Teaser EndCard hiện sau khi xong câu thứ 8 — CHỈ khi case còn
       // câu để chơi tiếp sau đó. Trước đây case NGẮN HƠN 8 câu thì teaser
@@ -910,7 +923,7 @@ export default function EvidenceChat({
               <div className={styles.replyChat}>
                 <div
                   className={`${styles.replyMe} ${
-                    answeredCorrectly
+                    showCorrectTint
                       ? styles.replyCorrect
                       : phase === "wrongShown" || phase === "wrongReplying"
                         ? styles.replyWrong

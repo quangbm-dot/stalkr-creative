@@ -121,6 +121,10 @@ export interface QuestionOverride {
    *  bước. Xem EvidenceRound.hintSteps (App.tsx): rời app của bước hiện tại
    *  (về home) là sang bước kế, bước CUỐI mới thực sự mở khoá đáp án. */
   hintSteps?: { app: AppKey; target?: string; message?: string }[];
+  /** v24 (cliffhanger): câu này là câu TEASER cuối — xem EvidenceRound.
+   *  noEvaluate. Chỉ nên đặt true cho câu cuối cùng còn lại sau khi cắt
+   *  (ROUNDS), dùng finalReply làm dòng cliffhanger. */
+  noEvaluate?: boolean;
 }
 
 export interface CaseOverrides {
@@ -203,6 +207,7 @@ export function buildCase(
       hintTargetId: ov.hintTarget,
       hintMessageId: ov.hintMessage,
       hintSteps: ov.hintSteps,
+      noEvaluate: ov.noEvaluate,
     };
   });
 
