@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { CaseConfig } from "../../../types/case";
 import AppScreen from "../../PhoneFrame/AppScreen";
+import { avatarColor } from "../../../utils/avatarColor";
 import styles from "./WhatsApp.module.scss";
 
 interface WhatsAppProps {
@@ -75,7 +76,9 @@ export default function WhatsApp({ caseData, onBack, hintTargetId, hintMessageId
             {t.avatar ? (
               <img className={styles.avatarImg} src={t.avatar} alt={t.title} />
             ) : (
-              <div className={styles.avatar}>{t.title.charAt(0)}</div>
+              <div className={styles.avatar} style={{ background: avatarColor(t.title) }}>
+                {t.title.charAt(0)}
+              </div>
             )}
             <div className={styles.meta}>
               <div className={styles.top}>

@@ -2,7 +2,7 @@ import { useState, type MouseEvent } from "react";
 import type { CaseConfig } from "../../../types/case";
 import AppScreen from "../../PhoneFrame/AppScreen";
 import Icon from "../../Icon/Icon";
-import { iconChevronLeft, iconChevronRight } from "../../../Assets/Icons/icons";
+import { iconChevronLeft, iconChevronRight, iconBackspace } from "../../../Assets/Icons/icons";
 import styles from "./Photos.module.scss";
 
 interface PhotosProps {
@@ -120,7 +120,7 @@ export default function Photos({ caseData, onBack, hintTargetId, onFoundClue }: 
                   disabled={k === ""}
                   onClick={() => (k === "⌫" ? setPin(pin.slice(0, -1)) : pressDigit(k))}
                 >
-                  {k}
+                  {k === "⌫" ? <Icon src={iconBackspace} size={22} /> : k}
                 </button>
               ))}
             </div>

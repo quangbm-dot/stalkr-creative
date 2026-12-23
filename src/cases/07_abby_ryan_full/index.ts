@@ -90,7 +90,7 @@ const QUESTIONS: {
   reply: string;
 }[] = [
   {
-    prompt: "Hi, I'm Abby — his girlfriend. Someone's been texting him every night, and I bet he saved her number under a fake name. What name did Ryan use to hide her identity?",
+    prompt: "Someone's been texting him every night, and I bet he saved her number under a fake name. What name did Ryan use to hide her identity?",
     answer: "DELETE LATER",
     decoys: ["Gym Buddy", "Mike from Work", "Unknown"],
     hint: "Open Messages and look at the list of chats — one contact name looks off.",
@@ -99,11 +99,11 @@ const QUESTIONS: {
     reply: "DELETE LATER?! He's been hiding their conversations on purpose... Wait... he's paying for her gym membership?",
   },
   {
-    prompt: "Last month he told me we couldn't afford to renew MY gym membership. How much did he spend on hers?",
+    prompt: "Last month he told me we couldn't afford to renew MY gym membership. How much did he spend on her?",
     answer: "$340",
     decoys: ["$120", "$580", "$245"],
-    hint: "Open Mail and look for a gym membership payment confirmation.",
-    hintApp: "gmail",
+    hint: "Open Bank and look through the recent card transactions.",
+    hintApp: "revolut",
     target: "Premium Fitness Club",
     reply: "$340?! For another woman's gym membership?! Wait... there's another receipt for $500!",
   },
@@ -117,9 +117,9 @@ const QUESTIONS: {
     reply: "Red lingerie?! 💔 He's never bought me anything like that... And that's not even our address!",
   },
   {
-    prompt: "I found a note with the delivery address — a hotel?! He's meeting her tonight! Which hotel room is Ryan meeting her in?",
-    answer: "Room 608",
-    decoys: ["Room 305", "Room 812", "Room 420"],
+    prompt: "I found a note about his plans for tonight — he's meeting her somewhere! Where is he taking her?",
+    answer: "Grand Palace Hotel",
+    decoys: ["The Regency Inn", "Lakeside Resort", "Sunset Motel"],
     hint: "Open Notes and read tonight's reminder.",
     hintApp: "notes",
     target: "Tonight — Don't Forget",
@@ -146,8 +146,11 @@ const deleteLaterThread: MessageThread = {
   time: "Yesterday",
   unread: false,
   msgs: [
+    { me: false, text: "Can't stop thinking about last night 😘" },
+    { me: true, text: "Me neither. Same time again soon?" },
     { me: false, text: "Thanks for paying for my gym membership, babe. ❤️" },
     { me: true, text: "Anything for you. Don't forget to delete our messages." },
+    { me: false, text: "Can't wait ❤️" },
   ],
 };
 
@@ -155,13 +158,13 @@ const messages: MessageThread[] = [
   deleteLaterThread,
   {
     id: "t2",
-    title: "Abby ❤️",
+    title: "Abby",
     time: "Fri",
     unread: false,
     msgs: [
       { me: false, text: "Pancakes are getting cold, Callahan" },
       { me: true, text: "Team dinner ran late, heading to bed 😴" },
-      { me: false, text: "Night, Ryan ❤️" },
+      { me: false, text: "Night, Ryan" },
     ],
   },
   {
@@ -225,6 +228,7 @@ const config: CaseConfig = {
     {
       title: "Tonight — Don't Forget",
       body: "📍 Grand Palace Hotel\n🕗 8:00 PM\n🚪 Room 608\n\nPick up the red lingerie package at the front desk.\n\nTell the receptionist:\n\"I'm here to see Laura.\"\n\nMake sure Abby never finds out.",
+      bodyHighlight: ["Grand Palace Hotel"],
     },
     { title: "Codes", body: "Photos: 481207\nWiFi: ryanhome2021" },
     { title: "Grocery", body: "Coffee, eggs, Pickles' food" },
@@ -268,6 +272,7 @@ const config: CaseConfig = {
       subject: "Order Confirmed",
       preview: "Item: Red Lace Lingerie Set · Total: $500",
       body: "Hi Ryan,\n\nYour order is confirmed.\n\nItem: Red Lace Lingerie Set\nTotal: $500\nDelivery: Special instructions provided by customer.\n\nThank you,\nVelvet Intimates",
+      bodyBold: ["Red Lace Lingerie Set"],
       time: "Thu",
     },
     {

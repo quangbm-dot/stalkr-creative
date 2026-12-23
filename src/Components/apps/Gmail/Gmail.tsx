@@ -1,7 +1,13 @@
 import { useState } from "react";
 import type { CaseConfig } from "../../../types/case";
 import AppScreen from "../../PhoneFrame/AppScreen";
+import { avatarColor } from "../../../utils/avatarColor";
+import { splitHighlight } from "../../../utils/splitHighlight";
 import styles from "./Gmail.module.scss";
+
+function renderBody(body: string, bold?: string[]) {
+  return splitHighlight(body, bold).map((part, i) => (part.hit ? <strong key={i}>{part.text}</strong> : part.text));
+}
 
 interface GmailProps {
   caseData: CaseConfig;
@@ -34,7 +40,7 @@ export default function Gmail({ caseData, onBack, hintTargetId, onFoundClue }: G
       <AppScreen title={entry.sender} onBack={() => setOpenIndex(null)} theme="light" bodyPadding>
         <h2 className={styles.detailSubject}>{entry.subject}</h2>
         {entry.time && <div className={styles.detailTime}>{entry.time}</div>}
-        <p className={styles.detailBody}>{entry.body ?? entry.preview}</p>
+        <p className={styles.detailBody}>{renderBody(entry.body ?? entry.preview, entry.bodyBold)}</p>
       </AppScreen>
     );
   }
@@ -87,7 +93,9 @@ export default function Gmail({ caseData, onBack, hintTargetId, onFoundClue }: G
                   setOpenIndex(i);
                 }}
               >
-                <span className={styles.avatar}>{g.sender.replace(/^To: /, "").charAt(0)}</span>
+                <span className={styles.avatar} style={{ background: avatarColor(g.sender) }}>
+                  {g.sender.replace(/^To: /, "").charAt(0)}
+                </span>
                 <span className={styles.text}>
                   <span className={styles.senderRow}>
                     <span className={styles.sender}>{g.sender}</span>

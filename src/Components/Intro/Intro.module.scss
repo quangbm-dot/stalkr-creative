@@ -362,6 +362,21 @@
   background: linear-gradient(135deg, var(--grad-3), var(--grad-2));
   color: #fff;
   box-shadow: 0 10px 24px rgba(20, 93, 160, 0.4);
+  // v24 (theo feedback — "cho nút đó nhún nhẹ"): nút tự nhún nhẹ theo đúng
+  // nhịp bàn tay gợi ý (choiceTapCenter, cùng nhịp) để trông như đang được
+  // bấm thật, không chỉ riêng bàn tay động đậy.
+  // v24 (tiếp, theo feedback — "chậm cái tay và nhún nhẹ lại"): chậm hẳn lại
+  // (0.7s -> 1.2s) + biên độ nhún giảm bớt (0.97 -> 0.985), đỡ dồn dập.
+  animation: ctaNudge 1.2s ease-in-out infinite;
+}
+
+@keyframes ctaNudge {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(0.985);
+  }
 }
 
 // v24 (fix theo feedback — "hand bị trôi ra ngoài nút"): span giờ là CON
@@ -376,11 +391,30 @@
   bottom: -18px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 32px;
+  font-size: 40px;
   line-height: 1;
   pointer-events: none;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
-  animation: choiceTapCenter 0.7s ease-in-out infinite;
+  // v24 (theo feedback — "chậm cái tay lại"): 0.7s -> 1.2s, đỡ dồn dập.
+  animation: choiceTapCenter 1.2s ease-in-out infinite;
+}
+
+// v24 (theo feedback — "lúc bàn tay chỉ chưa có animation vòng tròn loang
+// ra"): vòng tròn loang ra mờ dần quanh đầu NGÓN TRỎ (đầu emoji 👆 nằm gần
+// SÁT MÉP TRÊN của khung chữ, không phải chính giữa — top:50% trước đó lọt
+// xuống đúng chỗ ngón cái/khớp tay, bị lệch vị trí so với đầu ngón trỏ).
+.choiceHint::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 20px;
+  height: 20px;
+  margin-left: -13px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  z-index: -1;
+  animation: choiceRipple 1.2s ease-out infinite;
 }
 
 @keyframes choiceTapCenter {
@@ -389,6 +423,17 @@
   }
   50% {
     transform: translateX(-50%) translateY(-4px);
+  }
+}
+
+@keyframes choiceRipple {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
   }
 }
 

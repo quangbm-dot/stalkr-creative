@@ -113,6 +113,9 @@ export interface MessageThread {
 export interface NoteEntry {
   title: string;
   body: string;
+  /** Các đoạn trong `body` cần tô vàng (khớp nguyên văn, bôi hết mọi lần
+   *  xuất hiện) — vd tô nổi bật tên manh mối chính trong ghi chú. */
+  bodyHighlight?: string[];
 }
 
 export interface CalendarEvent {
@@ -151,6 +154,9 @@ export interface GmailEntry {
   preview: string;
   /** Nội dung đầy đủ khi mở thư — không có thì hiện preview */
   body?: string;
+  /** Các đoạn trong `body` cần in đậm (khớp nguyên văn, không phân biệt
+   *  nhiều lần xuất hiện — bôi đậm TẤT CẢ các lần khớp). */
+  bodyBold?: string[];
   time?: string;
   /** Mặc định "inbox" */
   folder?: "inbox" | "sent" | "trash" | "spam";

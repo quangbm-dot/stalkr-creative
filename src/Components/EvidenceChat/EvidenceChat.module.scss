@@ -636,12 +636,40 @@
   transform-origin: bottom center;
 }
 
+// v24 (theo feedback — thêm hiệu ứng vòng tròn loang ra giống bàn tay ở
+// màn Intro): neo gần SÁT MÉP TRÊN của khung chữ (đầu ngón trỏ emoji 👆
+// nằm ở đó, không phải chính giữa khung).
+.snoopHint::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin-left: -11px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  z-index: -1;
+  animation: choiceRipple 0.7s ease-out infinite;
+}
+
 @keyframes choiceTap {
   0%, 100% {
     transform: translate(0, 0) scale(0.9);
   }
   50% {
     transform: translate(-3px, -3px) scale(1.25);
+  }
+}
+
+@keyframes choiceRipple {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
   }
 }
 

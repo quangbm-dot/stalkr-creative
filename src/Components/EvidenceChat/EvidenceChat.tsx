@@ -28,7 +28,9 @@ interface EvidenceChatProps {
   onDevJump?: (roundIndex: number) => void;
 }
 
-const NEXT_DELAY_MS = 2500;
+// v24 (theo feedback — "đoạn hiện text ở các câu hỏi sau khi trả lời xong
+// cần nhanh hơn"): giảm nhịp nghỉ trước khi tự chuyển câu kế.
+const NEXT_DELAY_MS = 1400;
 const TEASER_AFTER_ROUND = 8;
 // v20: không còn ô nhập thật — bấm 1 trong 4 đáp án gợi ý, chữ "chạy" dần
 // ra ngay trong bong bóng "mình" (giống đang gõ), rồi mới biết đúng/sai —
@@ -50,7 +52,7 @@ type Phase =
   | "wrongShown"
   | "wrongReplying";
 const SEND_GAP_MS = 350;
-const TYPING_THEM_MS = 900;
+const TYPING_THEM_MS = 400;
 const WRONG_HOLD_MS = 1000;
 const WRONG_REPLY_MS = 1400;
 // v20: trước khi chữ chạy ra, bong bóng "mình" hiện 3 chấm "..." 1 nhịp
@@ -67,9 +69,9 @@ const TYPING_ME_DOTS_MS = 500;
 // đúng 700ms đó xong hiện ra nhanh y hệt dòng ngắn, có cảm giác "chữ nhiều
 // mà hiện nhanh hơn chữ ít" (ngược trực giác). Base + theo ký tự, chặn trần
 // để dòng quá dài cũng không bắt chờ quá lâu.
-const QUESTION_TYPING_BASE_MS = 400;
-const QUESTION_TYPING_PER_CHAR_MS = 12;
-const QUESTION_TYPING_MAX_MS = 1500;
+const QUESTION_TYPING_BASE_MS = 300;
+const QUESTION_TYPING_PER_CHAR_MS = 8;
+const QUESTION_TYPING_MAX_MS = 1100;
 function questionTypingDuration(line: string): number {
   return Math.min(QUESTION_TYPING_MAX_MS, QUESTION_TYPING_BASE_MS + line.length * QUESTION_TYPING_PER_CHAR_MS);
 }
@@ -166,7 +168,7 @@ function splitLongLines(lines: string[]): string[] {
 // đầu gõ — trước đây 2 việc này xảy ra chung 1 tick (dòng vừa hiện xong +
 // dấu "..." dòng sau bật lên ngay lập tức), nhìn dồn dập/máy móc. Nghỉ 1
 // chút cho mắt kịp đọc dòng vừa xong rồi mới thấy dòng kế bắt đầu "gõ".
-const QUESTION_GAP_MS = 280;
+const QUESTION_GAP_MS = 180;
 // v20: 4 đáp án gợi ý hiện LẦN LƯỢT từng cái một (không bật hết 1 lúc cả
 // khối) — mỗi đáp án cách nhau nhịp này.
 const CHIP_REVEAL_STAGGER_MS = 160;

@@ -121,7 +121,15 @@
   left: 10px;
   right: 10px;
   border-radius: 26px;
-  box-shadow: 0 0 0 9999px #000;
+  // v24 (theo feedback kèm video quay trên iPhone thật — "khựng khi vuốt
+  // các màn hình", so với bản v21 (chưa có .bezelMask này) không bị): spread
+  // 9999px buộc engine tính vùng ink-overflow của shadow lớn gấp hàng chục
+  // lần canvas 393x852 trước khi .frame (overflow:hidden, position cha) cắt
+  // bớt lại — rasterize 1 layer khổng lồ như vậy mỗi khi có compositing/scroll
+  // lân cận (như lúc kéo tay ở HomeScreen) rất tốn trên GPU di động. .frame
+  // dù sao cũng CẮT CỨNG về đúng 393x852 nên spread chỉ cần đủ phủ khoảng
+  // hở lớn nhất (top:110px) — 200px dư sức, cho cùng 1 kết quả hình ảnh.
+  box-shadow: 0 0 0 200px #000;
   z-index: 1;
   pointer-events: none;
 }

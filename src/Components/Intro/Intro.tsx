@@ -14,11 +14,14 @@ interface IntroProps {
 
 type LogStep = Extract<HireStep, { type: "msgs" | "tinderReveal" | "appReveal" | "reveal" | "letter" | "choices" }>;
 
-const TYPING_MS = 900;
-const GAP_MS = 350;
+// v24 (theo feedback — "tốc độ load text ở màn intro hơi chậm... vẫn bị
+// khựng rất chậm" sau lần giảm đầu — giảm mạnh tay hơn nữa lần 2):
+// TYPING_MS/GAP_MS/REVEAL_MS.
+const TYPING_MS = 400;
+const GAP_MS = 120;
 const CARD_MS = 1800;
 // "reveal" = ảnh + 1 đoạn kể chuyện dài hiện cùng lúc — cho thêm thời gian đọc.
-const REVEAL_MS = 2600;
+const REVEAL_MS = 1100;
 // "letter" = cả đoạn thư viết tay, dài hơn 1 bong bóng chat bình thường —
 // cho nhiều thời gian đọc hơn cả "reveal".
 const LETTER_MS = 3400;

@@ -1,7 +1,20 @@
 import { useState } from "react";
 import type { CaseConfig } from "../../../types/case";
 import AppScreen from "../../PhoneFrame/AppScreen";
+import { splitHighlight } from "../../../utils/splitHighlight";
 import styles from "./Notes.module.scss";
+
+function renderBody(body: string, highlight?: string[]) {
+  return splitHighlight(body, highlight).map((part, i) =>
+    part.hit ? (
+      <mark key={i} className={styles.highlight}>
+        {part.text}
+      </mark>
+    ) : (
+      part.text
+    ),
+  );
+}
 
 interface NotesProps {
   caseData: CaseConfig;
@@ -19,7 +32,7 @@ export default function Notes({ caseData, onBack, hintTargetId, onFoundClue }: N
     return (
       <AppScreen title="Notes" onBack={() => setOpenIndex(null)} theme="light" bodyPadding>
         <h2 className={styles.detailTitle}>{note.title}</h2>
-        <p className={styles.detailBody}>{note.body}</p>
+        <p className={styles.detailBody}>{renderBody(note.body, note.bodyHighlight)}</p>
       </AppScreen>
     );
   }

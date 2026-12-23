@@ -91,4 +91,13 @@
   line-height: 1.5;
   color: #333;
   margin: 0;
+  white-space: pre-wrap;
+}
+
+.highlight {
+  background: #ffe066;
+  color: #2a1f00;
+  padding: 0 2px;
+  border-radius: 3px;
+  font-weight: 600;
 }

@@ -93,7 +93,11 @@
 // về phía nút giống thao tác chạm (cùng kiểu neo với các bàn tay khác).
 .backHint {
   position: absolute;
-  bottom: -14px;
+  // v24 (fix theo feedback kèm ảnh — "bàn tay bị đè lên [nội dung]"):
+  // bottom:-14px cũ khiến tay tràn xuống dưới header, đè lên mép trên nội
+  // dung app (grid Photos...). Kéo lên còn -2px, chỉ còn hơi ló ra khỏi
+  // header, không lấn qua nội dung bên dưới nữa.
+  bottom: -2px;
   right: -8px;
   font-size: 30px;
   line-height: 1;
