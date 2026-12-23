@@ -88,7 +88,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  // v24 (theo feedback — "vị trí text sát nhau quá"): nới gap 4px → 10px,
+  // tên 24px đậm đứng quá sát subtitle/badge bên dưới với gap cũ, nhìn dính
+  // thành 1 khối chữ.
+  gap: 10px;
   // v22: thêm subtitle + badge "Today" bên dưới tên — nới đáy ra 20px
   // (trước 14px) để không dính sát bong bóng chat đầu tiên.
   padding: 6px 0 20px;
@@ -101,7 +104,9 @@
 }
 
 .headerBadge {
-  margin-top: 6px;
+  // v24: cộng thêm với gap 10px của .header ở trên = 18px cách subtitle —
+  // tách rõ badge "Today" thành 1 khối riêng, không dính liền cụm tên/subtitle.
+  margin-top: 8px;
   padding: 3px 12px;
   border-radius: 10px;
   background: rgba(28, 43, 58, 0.08);
