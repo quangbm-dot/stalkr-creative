@@ -663,7 +663,10 @@
   padding: 12px;
   border-radius: 20px;
   border: 1px solid rgba(11, 31, 58, 0.1);
-  background: rgba(255, 255, 255, 0.85);
+  // v24 (theo feedback — "2 cái nền này cần đồng bộ màu"): trắng ĐẶC thay
+  // vì trắng mờ 85% — đứng ngay dưới .footerPanel (trắng đặc) nên 2 sắc
+  // trắng khác nhau tạo ranh giới lệch tông rõ rệt ở khe hở giữa 2 khối.
+  background: #fff;
   color: var(--meta-accent);
   font-family: var(--font-sans);
   font-weight: 700;
