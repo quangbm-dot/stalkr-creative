@@ -364,18 +364,25 @@
   box-shadow: 0 10px 24px rgba(20, 93, 160, 0.4);
 }
 
+// v24 (fix theo feedback — "hand bị trôi ra ngoài nút, không đè lên nút
+// nữa"): trước neo theo .choicesWrap (span SIBLING của button, không phải
+// CON) — .choicesWrap có thể render rộng hơn chính nút bên trong nó (vd
+// trong .reelButtonSlot ở cuốn phim tối), khiến "right: 10px" tính theo
+// mép WRAP chứ không phải mép NÚT, bàn tay trôi ra khỏi nút. Giờ span là
+// CON của chính button (button đã có position:relative — xem .choice),
+// neo trực tiếp theo góc dưới-phải CỦA NÚT, luôn đúng bất kể wrap rộng
+// bao nhiêu.
 .choiceHint {
   position: absolute;
   z-index: 5;
-  // Neo theo nút ĐẦU tiên trong .choicesWrap (nút cao ~52px, gap 10px) —
-  // đặt ở góc dưới-phải của riêng nút đó, không đụng nút thứ 2 bên dưới.
-  top: 30px;
-  right: 10px;
+  bottom: -10px;
+  right: -4px;
   font-size: 32px;
   line-height: 1;
   pointer-events: none;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
   animation: choiceTap 1.1s ease-in-out infinite;
+  transform-origin: bottom right;
 }
 
 @keyframes choiceTap {

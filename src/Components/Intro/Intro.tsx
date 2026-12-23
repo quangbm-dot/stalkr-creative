@@ -235,8 +235,8 @@ export default function Intro({ caseData, onDone, onCinemaModeChange }: IntroPro
         <div className={styles.choicesWrap}>
           <button type="button" className={`${styles.choice} ${styles.ctaChoice}`} onClick={onDone}>
             {current.label}
+            <span className={styles.choiceHint}>👆</span>
           </button>
-          <span className={styles.choiceHint}>👆</span>
         </div>
       )}
 
