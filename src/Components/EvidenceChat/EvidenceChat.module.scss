@@ -224,25 +224,6 @@
   > :first-child {
     margin-top: auto;
   }
-
-  // v24 (theo feedback — "vẫn có vùng xanh bên dưới, đè lên câu hỏi, nên có
-  // 1 lớp overlay nhẹ che lên"): bong bóng/thẻ câu hỏi cuối cùng có thể bị
-  // CẮT PHẲNG ngay tại mép dưới của .log (trước khi chạm footerPanel) —
-  // lộ ra nền trời xanh cắt ngang giữa chữ. Thêm 1 lớp phủ trắng mờ dần,
-  // ĐỨNG YÊN (sticky, không cuộn theo nội dung) ở đáy khung cuộn — che
-  // mép cắt bằng 1 vệt mờ nhẹ thay vì cắt đột ngột.
-  &::after {
-    content: "";
-    position: sticky;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    display: block;
-    height: 28px;
-    margin-top: -28px;
-    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.92));
-    pointer-events: none;
-  }
 }
 
 // Ghép 1 bubble (câu hỏi/đang nhập/gợi ý) với nút 💡 cạnh nó.
@@ -268,8 +249,12 @@
 // thì không cần bọc xanh"): bỏ viền xanh bọc quanh thẻ câu hỏi, nền đổi từ
 // xám-xanh nhạt (.replyThem gốc) sang trắng — chỉ còn nhãn "? QUESTION 0N"
 // phân biệt với bong bóng thường, không cần viền/màu riêng nữa.
+// v24 (theo feedback — "đổi lại màu câu hỏi trắng nhưng hơi đục để tránh
+// trùng với dialog"): trắng ĐẶC (#fff) trùng y hệt footerPanel bên dưới,
+// không phân biệt được 2 lớp — đổi sang trắng mờ 90% để vẫn sáng/dễ đọc
+// nhưng khác hẳn panel trắng đặc.
 .replyThem.questionBubble {
-  background: #fff;
+  background: rgba(255, 255, 255, 0.9);
   font-weight: 700;
 }
 
@@ -358,11 +343,18 @@
 // v24 (theo design tham khảo): .choicesWrap + .typedRow giờ nằm chung
 // trong 1 panel TRẮNG đứng yên dưới đáy popup (bottom sheet), tách biệt
 // khỏi nền trời xanh của .log phía trên.
+// v24 (theo feedback — "cho cái dialog fit 2 bên màn hình, mép trên là mép
+// trắng đè lên câu hỏi"): bỏ hẳn kiểu fade overlay riêng ở .log (xem lịch
+// sử ::after đã xoá) — thay vào đó cho panel BLEED ra khỏi padding 2 bên
+// của .sheet (16px, xem .sheet) để chạm sát mép màn hình, mép trắng của
+// chính nó là thứ "đè" lên nội dung phía trên, không cần lớp phủ giả nào
+// khác. Bù lại padding ngang = 14px cũ + 16px bù trừ margin âm, giữ nguyên
+// khoảng cách nhìn thấy của nội dung bên trong (chip/ô nhập).
 .footerPanel {
   flex: 0 0 auto;
-  width: 100%;
-  margin-top: 10px;
-  padding: 12px 14px 14px;
+  width: calc(100% + 32px);
+  margin: 10px -16px 0;
+  padding: 12px 30px 14px;
   border-radius: 22px 22px 0 0;
   background: #fff;
   box-shadow: 0 -6px 22px rgba(52, 121, 178, 0.12);
