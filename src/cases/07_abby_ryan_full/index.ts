@@ -61,11 +61,14 @@ const page2: AppIcon[] = [icon("weather", "Weather"), icon("calculator", "Calcul
 // Intro.tsx (v10) tự chạy tuần tự đúng mảng này (gõ chữ rồi mờ dần sang bước
 // kế, dừng ở "choices"/"cta") — không có text-matching ẩn như CinematicSurveillance.
 // v24 (theo yêu cầu người dùng — "intro sửa ngắn 4 câu"): rút intro về
-// đúng 4 dòng kịch bản gửi, bỏ hẳn bước reveal ảnh và bước choices 2 lựa
-// chọn (không có trong kịch bản mới) — vào thẳng CTA sau dòng cuối.
+// đúng 4 dòng kịch bản gửi, bỏ hẳn bước choices 2 lựa chọn (không có trong
+// kịch bản mới) — vào thẳng CTA sau dòng cuối. Thêm lại 1 ảnh nhỏ (reveal,
+// .flatPhoto đã có sẵn chỉ rộng 50%/tối đa 160px — đúng ý "cho nhỏ nhỏ
+// thôi") ngay sau câu đầu, dùng ảnh ryan_checkin có sẵn (anh ta tự chụp
+// trong phòng gym) để minh hoạ đúng câu "rushed off to the gym".
 const hire: HireStep[] = [
   { type: "msgs", text: "Hey... I think my boyfriend is hiding something from me. 🥺" },
-  { type: "msgs", text: "This morning, he rushed off to the gym and left his phone behind." },
+  { type: "reveal", text: "This morning, he rushed off to the gym and left his phone behind.", src: img("ryan_checkin"), label: "Ryan at the gym" },
   { type: "msgs", text: "I heard a woman calling his name from a car outside." },
   { type: "msgs", text: "I'm scared of what I might find. Can you check his phone for me?" },
   { type: "cta", label: "Check his phone" },
