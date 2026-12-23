@@ -29,14 +29,9 @@
   flex: 0 0 auto;
   display: flex;
   align-items: flex-start;
-  margin-bottom: 4px;
-}
-
-.doodle {
-  width: 90px;
-  height: 36px;
-  color: #6fa8d8;
-  opacity: 0.8;
+  // v24 (theo feedback — "gap từ đáy download button xuống khung chat cần
+  // thêm 12pt"): 4px → 16px (4 + 12).
+  margin-bottom: 16px;
 }
 
 .topRight {
@@ -65,12 +60,6 @@
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
-}
-
-.eyeIcon {
-  width: 32px;
-  height: 20px;
-  color: #6fa8d8;
 }
 
 .chatWrap {
@@ -143,6 +132,12 @@
   gap: 10px;
   padding-bottom: 4px;
   scrollbar-width: none;
+  // v24 (theo feedback — "đoạn này không khép, cần blur nhẹ"): khi cuộn
+  // xuống, bong bóng chat trôi lên sát mép trên, cắt đột ngột ngay dưới nút
+  // Download nổi đè lên (.top, z-index:3) — thêm mask mờ dần 28px đầu, chữ
+  // mờ nhạt ra thay vì bị cắt phẳng.
+  mask-image: linear-gradient(to bottom, transparent, #000 28px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28px);
 
   &::-webkit-scrollbar {
     display: none;

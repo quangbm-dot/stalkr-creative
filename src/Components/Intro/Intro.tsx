@@ -274,34 +274,13 @@ export default function Intro({ caseData, onDone, onCinemaModeChange }: IntroPro
   return (
     <div className={styles.stage}>
       <div className={styles.top}>
-        {/* v17: ẩn hẳn doodle + icon mắt (màu xanh thiết kế cho nền xanh
-            nhạt) lúc đang cinema — trên nền tối gần đen 2 icon xanh dương
-            nổi bật lên gây chói mắt, không hợp cảnh. Nút Download vẫn giữ
-            nguyên (luôn cần hiện, màu đỏ-hồng sẵn đã tương phản tốt). */}
-        {!cinemaOn && (
-          <svg className={styles.doodle} viewBox="0 0 150 60" fill="none">
-            <path
-              d="M10 30c8-18 32-18 40 0s32 18 40 0M95 20h45"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-            />
-          </svg>
-        )}
+        {/* v24 (theo yêu cầu người dùng): bỏ hẳn doodle (chữ S nguệch ngoạc)
+            + icon mắt trang trí cạnh nút Download — không có logic gì phía
+            sau, chỉ là 2 hình tĩnh. */}
         <div className={styles.topRight}>
           <button type="button" className={styles.download} onClick={openLinkApp}>
             ⬇ Download
           </button>
-          {!cinemaOn && (
-            <svg className={styles.eyeIcon} viewBox="0 0 40 24" fill="none">
-              <path
-                d="M2 12c4-8 12-10 18-10s14 2 18 10c-4 8-12 10-18 10S6 20 2 12z"
-                stroke="currentColor"
-                strokeWidth="2"
-              />
-              <circle cx="20" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
-            </svg>
-          )}
         </div>
       </div>
 

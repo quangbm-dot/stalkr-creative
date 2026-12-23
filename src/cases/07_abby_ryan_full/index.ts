@@ -56,7 +56,7 @@ const page1: AppIcon[] = [
   icon("settings", "Settings"),
   icon("clock", "Clock"),
 ];
-const page2: AppIcon[] = [icon("weather", "Weather"), icon("calculator", "Calculator"), icon("wallet", "Wallet"), icon("compass", "Compass")];
+const page2: AppIcon[] = [icon("weather", "Weather"), icon("calculator", "Calculator"), icon("wallet", "Wallet")];
 
 // Intro.tsx (v10) tự chạy tuần tự đúng mảng này (gõ chữ rồi mờ dần sang bước
 // kế, dừng ở "choices"/"cta") — không có text-matching ẩn như CinematicSurveillance.
