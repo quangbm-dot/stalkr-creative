@@ -303,11 +303,12 @@
   padding: 11px 15px;
   border-radius: 18px;
   border-bottom-left-radius: 4px;
-  // v24 (theo feedback — "chuyển về trắng"): đồng bộ với các bong bóng
-  // thường/thẻ câu hỏi (đã đổi trắng trước đó) thay vì tông vàng cam riêng —
-  // icon 💡 ở .hintMark vẫn đủ để phân biệt đây là gợi ý.
-  background: #fff;
-  color: #1c1c1e;
+  // v24 (quay lại theo feedback — "bấm hint thì nền phải vàng mới rõ hint"):
+  // đổi trắng (đồng bộ bong bóng thường) khiến hint LẪN vào bong bóng
+  // thường, không còn nổi bật — trả lại tông vàng nhạt riêng để nhận ra
+  // ngay đây là gợi ý, không phải lời thoại thường.
+  background: #fff4de;
+  color: #8a6a2f;
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 400;
