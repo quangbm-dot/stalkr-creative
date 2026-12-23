@@ -255,6 +255,11 @@ export default function EvidenceChat({
   // cũ — bấm nút mũi tên mới "sổ" (mở) lại. Xem handleLogScroll +
   // .choicesToggle bên dưới.
   const [answersCollapsed, setAnswersCollapsed] = useState(false);
+  // v24 (theo yêu cầu người dùng — "hiện câu hỏi và đáp án xong, sau 2s mới
+  // hiện cái tay tutorial"): bàn tay gợi ý "keep snooping" không hiện NGAY
+  // khi questionShown bật (xem effect khai báo sau snoopHint bên dưới) —
+  // chờ thêm 2s để người chơi kịp đọc câu hỏi/đáp án trước.
+  const [snoopHintReady, setSnoopHintReady] = useState(false);
   // v22: ô gõ đáp án thật (song song với chip, không thay thế) — giá trị
   // đang gõ dở, chưa gửi.
   const [typedValue, setTypedValue] = useState("");
@@ -300,6 +305,18 @@ export default function EvidenceChat({
   // mỗi dòng "nhắn" thành 1 bong bóng riêng (xem lineIndex ở trên).
   const promptLines = round ? splitLongLines(round.prompt.split("\n").filter((l) => l.trim())) : [];
   const questionShown = lineIndex >= promptLines.length && promptLines.length > 0;
+
+  // v24: khi câu hỏi vừa gõ xong (questionShown true), đợi 2s rồi mới bật
+  // snoopHintReady — tắt ngay lập tức nếu questionShown tắt (sang round
+  // mới/đang gõ lại) để không bật nhầm quá sớm ở câu kế tiếp.
+  useEffect(() => {
+    if (!questionShown) {
+      setSnoopHintReady(false);
+      return;
+    }
+    const t = setTimeout(() => setSnoopHintReady(true), 2000);
+    return () => clearTimeout(t);
+  }, [questionShown, roundIndex]);
   // v24 (theo yêu cầu người dùng): chỉ hiện 3 đáp án thay vì 4 — round.choices
   // luôn là [đúng, ...3 nhiễu] đã xáo (seededShuffle), bỏ bớt ĐÚNG 1 đáp án
   // NHIỄU cuối cùng trong mảng đã xáo (giữ nguyên thứ tự tương đối 3 đáp án
@@ -1098,11 +1115,12 @@ export default function EvidenceChat({
             </button>
             {/* Chưa tìm ra manh mối VÀ chưa trả lời đúng — bàn tay trỏ vào
                 đây gợi ý đi tìm trước (không bắt buộc, chỉ là gợi ý).
-                v24 (theo feedback — "đoạn loading text và câu hỏi xong rồi
-                mới hiện bàn tay"): thêm questionShown — trước bàn tay hiện
-                ngay cả lúc câu hỏi còn đang gõ chữ/"...", giờ chỉ hiện SAU
-                KHI câu hỏi đã gõ xong hoàn toàn. */}
-            {questionShown && !unlocked && !answeredCorrectly && <span className={styles.snoopHint}>👆</span>}
+                v24 (theo feedback — "hiện câu hỏi và đáp án xong, sau 2s mới
+                hiện tay tutorial"): dùng snoopHintReady (đã tự đợi 2s sau
+                questionShown — xem effect khai báo cùng questionShown) thay
+                vì questionShown trực tiếp, để câu hỏi + đáp án có thời gian
+                hiện ra trước, không còn hiện tay ngay lập tức. */}
+            {snoopHintReady && !unlocked && !answeredCorrectly && <span className={styles.snoopHint}>👆</span>}
           </div>
         )}
 
