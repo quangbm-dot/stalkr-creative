@@ -55,8 +55,6 @@ const SEND_GAP_MS = 350;
 const TYPING_THEM_MS = 900;
 const WRONG_HOLD_MS = 1000;
 const WRONG_REPLY_MS = 1400;
-// Tốc độ chữ "chạy" dần ra trong bong bóng "mình" khi bấm chọn 1 đáp án — ms/ký tự.
-const CHIP_TYPE_MS = 55;
 // v20: trước khi chữ chạy ra, bong bóng "mình" hiện 3 chấm "..." 1 nhịp
 // ngắn trước đã (giống hệt kiểu "đang nhập" của informant), rồi mới gõ chữ.
 const TYPING_ME_DOTS_MS = 500;
@@ -186,7 +184,7 @@ const CHIPS_HIDDEN = false;
 // MỚI, chưa khoá) sẽ ra thẳng link store thay vì hiện gợi ý.
 // v24 (final, theo yêu cầu người dùng): bỏ hẳn tính năng 👁 Reveal Hint
 // (overlay đáp án đầy đủ) — chỉ còn 💡 hint này.
-const HINT_BUDGET_TOTAL = 3;
+const HINT_BUDGET_TOTAL = 2;
 
 /**
  * v10: clone y hệt popup câu hỏi của V8 — 1 "thẻ câu hỏi" tĩnh (không phải
@@ -576,19 +574,15 @@ export default function EvidenceChat({
 
     dotsTimer.current = setTimeout(() => {
       dotsTimer.current = null;
-      setPhase("typingMe");
-      setSentText("");
-      let i = 0;
-      typeTimer.current = setInterval(() => {
-        i += 1;
-        setSentText(sent.slice(0, i));
-        if (i >= sent.length) {
-          if (typeTimer.current) clearInterval(typeTimer.current);
-          typeTimer.current = null;
-          setPhase("sending");
-          setTimeout(() => evaluate(sent), SEND_GAP_MS);
-        }
-      }, CHIP_TYPE_MS);
+      // v24 (theo feedback — "bấm đáp án nó bay lên giật quá, không cần
+      // chạy text từng từ ra"): bỏ hẳn vòng lặp gõ dần ký tự (mỗi ký tự 1
+      // lần resize bong bóng, cộng dồn nhìn giật) — hiện NGUYÊN câu 1 lần,
+      // bong bóng chỉ fade+trượt nhẹ đúng 1 lần lúc mount (animation sẵn
+      // có ở .replyMe/.replyThem) thay vì vừa mount vừa đổi kích thước
+      // liên tục theo từng ký tự.
+      setPhase("sending");
+      setSentText(sent);
+      setTimeout(() => evaluate(sent), SEND_GAP_MS);
     }, TYPING_ME_DOTS_MS);
   };
 

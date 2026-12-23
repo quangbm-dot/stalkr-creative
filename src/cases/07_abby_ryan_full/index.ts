@@ -66,7 +66,7 @@ const hire: HireStep[] = [
   { type: "reveal", text: "I thought we were the boring, happy kind.", src: img("abby_ryan_duo"), label: "Abby & Ryan" },
   { type: "msgs", text: "For weeks his phone has lit up past midnight. Every time, he turns it face down." },
   { type: "msgs", text: "He left his phone with me this morning. I can't make myself look." },
-  { type: "choices", options: ["I'll check his phone 🔍", "Don't jump to conclusions yet ✋"] },
+  { type: "choices", options: ["I'll check his phone 🔍", "Don't jump to conclusions yet"] },
   { type: "msgs", text: "Thank you. I just need to know, one way or another." },
   { type: "cta", label: "Open Ryan's phone 🔍" },
 ];
@@ -99,6 +99,20 @@ const QUESTIONS: {
     target: "DELETE LATER",
     reply: "A woman. Of course it's a woman 💔",
   },
+  // v24 (theo yêu cầu người dùng — "3 câu đầu đều nằm trong 1 app, câu 3
+  // cần sang app khác"): câu 3 (vị trí này) trước là "Hinge" — vẫn hint
+  // sang Messages giống hệt câu 1/2. Đổi thành câu hỏi gốc vốn ở vị trí 4
+  // (quà tặng, hint sang Gmail) để 3 câu đã build không dồn hết vào 1 app —
+  // nối lại lead-in cho khớp reply câu 2 ("A woman. Of course it's a woman
+  // 💔") thay vì reply gốc của câu 3 cũ ("Swiping on strangers...").
+  {
+    prompt: "A woman. Of course it's a woman 💔 He's been spending more than usual lately and blaming work. I bet some of that money went on her. If he bought her a gift, what was it?",
+    answer: "Earrings",
+    decoys: ["Necklace", "Bracelet", "Perfume"],
+    hint: "Open Mail and look for a store email about a gift ready for pickup.",
+    hintApp: "gmail",
+    reply: "Jewelry for her, nothing for me 💍😤",
+  },
   {
     prompt: "A woman. Of course it's a woman 💔 We met at a friend's barbecue. Which dating app did they match on?",
     answer: "Hinge",
@@ -107,14 +121,6 @@ const QUESTIONS: {
     hintApp: "messages",
     target: "DELETE LATER",
     reply: "Swiping on strangers... really? 😡",
-  },
-  {
-    prompt: "He's been spending more than usual lately and blaming work. I bet some of that money went on her. If he bought her a gift, what was it?",
-    answer: "Earrings",
-    decoys: ["Necklace", "Bracelet", "Perfume"],
-    hint: "Open Mail and look for a store email about a gift ready for pickup.",
-    hintApp: "gmail",
-    reply: "Jewelry for her, nothing for me 💍😤",
   },
   {
     prompt: "He hasn't bought me jewelry since our first anniversary. He told me money was tight this month. How much did he pay for the earrings?",
@@ -333,9 +339,15 @@ const config: CaseConfig = {
     ],
     sectionLabel: "Saved places",
   },
+  // v24 (theo feedback — "đoạn cuối endcard có đúng với cốt truyện không"):
+  // subhead gốc nhắc "Six months" + "a cottage by the sea" — chi tiết của
+  // câu hỏi 6-7 gốc (đã bị cắt khi case chỉ còn 3 câu, xem MAX_ROUNDS).
+  // Người chơi bản 3 câu chỉ biết được: tên lưu "DELETE LATER", tên thật
+  // Lauren, và món quà là bông tai — đổi lại subhead cho khớp đúng 3 điều
+  // người chơi thực sự khám phá ra, không nhắc chi tiết chưa hề xuất hiện.
   endCard: {
     headline: "I'm not going to wait.",
-    subhead: "Six months, a cottage by the sea, and a contact he meant to delete. I'm sitting him down tonight.",
+    subhead: "A contact saved as \"DELETE LATER,\" a girlfriend named Lauren, and earrings he never bought me. I'm sitting him down tonight.",
     ctaLabel: "See what happens next",
   },
 };
