@@ -314,44 +314,71 @@
   box-shadow: 0 2px 5px rgba(20, 40, 70, 0.2);
 }
 
-// v24 (theo yêu cầu người dùng): không còn ô gõ tay — 4 đáp án là cách trả
-// lời DUY NHẤT nên đổi từ danh sách xếp chồng (1 cột, viền ngăn cách) sang
-// lưới 2x2 gọn, mỗi đáp án 1 nút rời bo góc — nhỏ gọn, dễ quét mắt + dễ bấm
-// hơn (ô bấm to, tách biệt rõ ràng) so với danh sách dài trước đây.
-.choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+// v24 (theo yêu cầu người dùng): còn 3 đáp án (không phải 4) — xếp dọc 1
+// cột thay vì lưới 2x2 (3 ô trong lưới 2 cột sẽ lẻ 1 ô dòng dưới, lệch
+// trái, không cân đối). Bấm 1 dòng chỉ ĐIỀN chữ vào ô nhập bên dưới
+// (không gửi luôn — xem onClick trong .tsx), gửi thật qua Enter/nút ➤.
+.choicesWrap {
   width: 100%;
   margin-top: 10px;
-  // v20 FIX QUAN TRỌNG (vẫn giữ nguyên lý do dù đổi sang grid): .choices là
-  // item bên trong .log (flex column) — không có flex-shrink:0 thì thuật
-  // toán flex-shrink có thể co khối này gần về 0 khi .log tràn nội dung,
-  // xem lịch sử lỗi "Q2 che mất đáp án" ở các bản trước.
   flex-shrink: 0;
 }
 
-// v24: chọn SAI không còn thu nhỏ/ẩn khỏi lưới nữa (grid 2x2 co ô sẽ làm 3
-// ô còn lại TRÁM VÀO chỗ trống → nhảy vị trí, dễ bấm nhầm ô khác ngay sau
-// khi vừa sai) — giữ nguyên 4 ô ở đúng vị trí suốt round, đáp án sai chỉ
-// chớp đỏ (.chipWrongFlash) rồi mờ xám đứng yên tại chỗ (.chipFaded),
-// không bấm lại được nữa nhưng vẫn chiếm đúng ô cũ.
+// Hàng nhãn "Quick replies" + nút mũi tên thu gọn/mở khối đáp án — bấm
+// mũi tên hoặc TỰ ĐỘNG thu gọn khi người chơi cuộn tay xem lại câu hỏi cũ
+// (xem handleUserScrollGesture trong .tsx).
+.choicesToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  color: var(--meta-accent);
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+
+  svg {
+    transition: transform 0.2s ease;
+  }
+}
+
+.choicesToggleIconOpen {
+  transform: rotate(180deg);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  // v20 FIX QUAN TRỌNG (vẫn giữ nguyên lý do): .choices là item bên trong
+  // .log (flex column) — không có flex-shrink:0 thì thuật toán flex-shrink
+  // có thể co khối này gần về 0 khi .log tràn nội dung, xem lịch sử lỗi
+  // "Q2 che mất đáp án" ở các bản trước.
+  flex-shrink: 0;
+}
+
+// v24: chọn SAI không ẩn/thu nhỏ khỏi danh sách nữa — giữ nguyên 3 dòng ở
+// đúng vị trí suốt round, đáp án sai chỉ chớp đỏ (.chipWrongFlash) rồi mờ
+// xám đứng yên tại chỗ (.chipFaded), không bấm lại được nữa nhưng vẫn
+// chiếm đúng vị trí cũ (không làm 2 dòng còn lại nhảy lên).
 .chip {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 6px;
+  gap: 10px;
   min-height: 44px;
-  padding: 10px 10px;
+  padding: 10px 14px;
   border-radius: 14px;
   border: 1px solid rgba(47, 143, 224, 0.22);
   background: rgba(255, 255, 255, 0.72);
   color: var(--meta-accent);
   font-family: var(--font-sans);
   font-weight: 600;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.25;
-  text-align: center;
+  text-align: left;
   cursor: pointer;
   transition: opacity 0.25s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
   animation: chipIn 0.3s ease-out;
@@ -360,6 +387,14 @@
     opacity: 0.45;
     cursor: default;
   }
+}
+
+// v24: chip đang được chọn (đã điền vào ô nhập, CHƯA bấm gửi) — viền/nền
+// đậm hơn hẳn 1 chip thường, để người chơi thấy rõ đang chọn dòng nào
+// trước khi bấm ➤ gửi thật (giống trạng thái aria-pressed của bản mẫu).
+.chip.chipSelected {
+  background: rgba(47, 143, 224, 0.18);
+  border-color: var(--meta-accent);
 }
 
 // Selector kép ".chip.xxx" để thắng ".chip:disabled" (cùng lúc nút này
@@ -425,14 +460,12 @@
   color: var(--ios-red);
 }
 
-// v24: không còn ô gõ tay (.typedInput/.typedSend ẩn) — hàng này giờ chỉ
-// còn 2 nút tròn (mắt + 💡), căn giữa thay vì dồn sát trái như lúc còn ô
-// nhập chiếm hết chỗ trống bên phải.
+// v24 (khôi phục ô gõ tay): bấm chip giờ chỉ điền chữ vào ô này — trả về
+// layout hàng ngang gốc (mắt tròn, ô nhập giãn hết chỗ còn lại, 💡, gửi).
 .typedRow {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 20px;
+  gap: 8px;
   width: 100%;
   margin-top: 10px;
   flex: 0 0 auto;

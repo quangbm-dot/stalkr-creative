@@ -279,6 +279,11 @@ export default function EvidenceChat({
   // v20: số đáp án gợi ý ĐÃ hiện ra (0..round.choices.length) — tăng dần
   // từng cái 1 sau khi câu hỏi hiện xong, xem effect bên dưới.
   const [chipsRevealed, setChipsRevealed] = useState(0);
+  // v24 (theo yêu cầu người dùng): khối 3 đáp án tự THỤT XUỐNG (ẩn) khi
+  // người chơi chủ động cuộn khung chat lên xem lại câu hỏi/đoạn hội thoại
+  // cũ — bấm nút mũi tên mới "sổ" (mở) lại. Xem handleLogScroll +
+  // .choicesToggle bên dưới.
+  const [answersCollapsed, setAnswersCollapsed] = useState(false);
   // v22: ô gõ đáp án thật (song song với chip, không thay thế) — giá trị
   // đang gõ dở, chưa gửi.
   const [typedValue, setTypedValue] = useState("");
@@ -319,6 +324,17 @@ export default function EvidenceChat({
   // mỗi dòng "nhắn" thành 1 bong bóng riêng (xem lineIndex ở trên).
   const promptLines = round ? splitLongLines(round.prompt.split("\n").filter((l) => l.trim())) : [];
   const questionShown = lineIndex >= promptLines.length && promptLines.length > 0;
+  // v24 (theo yêu cầu người dùng): chỉ hiện 3 đáp án thay vì 4 — round.choices
+  // luôn là [đúng, ...3 nhiễu] đã xáo (seededShuffle), bỏ bớt ĐÚNG 1 đáp án
+  // NHIỄU cuối cùng trong mảng đã xáo (giữ nguyên thứ tự tương đối 3 đáp án
+  // còn lại, kể cả đáp án đúng — không ép đáp án đúng về vị trí cố định nào,
+  // tránh lộ đáp án qua vị trí).
+  const displayedChoices = (() => {
+    if (!round) return [];
+    const lastWrongIdx = round.choices.map((_, i) => i).reverse().find((i) => round.choices[i] !== round.correct);
+    if (lastWrongIdx === undefined) return round.choices.slice(0, 3);
+    return round.choices.filter((_, i) => i !== lastWrongIdx);
+  })();
 
   // v20: CHỈ khung chat (.log) cuộn — header/ô nhập/nút snoop đứng yên cố
   // định phía trên/dưới nó (xem .sheet/.log trong scss: sheet giờ
@@ -353,6 +369,18 @@ export default function EvidenceChat({
     // không tự cuộn xuống, hint bị khuất phải tự kéo tay mới thấy.
   }, [expanded, roundIndex, scrollKey, lineIndex, lineGap, chipsRevealed, history.length, showHint, wrongLog.length]);
 
+  // v24 (theo yêu cầu người dùng): người chơi chủ động kéo/cuộn (lăn chuột
+  // hoặc vuốt tay) khung chat lên xem lại câu hỏi/đoạn hội thoại cũ thì khối
+  // đáp án tự thụt xuống (ẩn) để nhường chỗ đọc — bấm nút mũi tên mới mở lại.
+  // Dùng onWheel/onTouchMove (cử chỉ THẬT của tay/chuột) thay vì lắng nghe sự
+  // kiện "scroll" suông — "scroll" còn nổ ra cả lúc .log tự cuộn xuống đáy
+  // bằng code (scrollTo ở effect ngay trên), sẽ tưởng nhầm là người chơi vừa
+  // cuộn tay và tự ẩn luôn khối đáp án ngay sau khi vừa hiện xong.
+  const handleUserScrollGesture = () => {
+    if (!questionShown || answersCollapsed) return;
+    setAnswersCollapsed(true);
+  };
+
   // v20: TRƯỚC đây việc "dọn dẹp" khi sang round mới (showHint/phase/
   // sentText/lineIndex/...) nằm trong 1 useEffect phụ thuộc [roundIndex] —
   // effect chỉ chạy SAU KHI commit, nghĩa là có ĐÚNG 1 khung hình/tick mà
@@ -379,6 +407,7 @@ export default function EvidenceChat({
     setLineIndex(0);
     setLineGap(false);
     setChipsRevealed(0);
+    setAnswersCollapsed(false);
     // v22: dọn luôn bản nháp đang gõ dở — không thì câu mới hiện ra vẫn còn
     // chữ của câu TRƯỚC trong ô nhập, lỡ tay Enter là gửi nhầm đáp án cũ.
     setTypedValue("");
@@ -392,7 +421,7 @@ export default function EvidenceChat({
   // với nhịp gõ-từ-từ của câu hỏi ngay phía trên).
   useEffect(() => {
     if (CHIPS_HIDDEN || !expanded || !questionShown || !round) return;
-    if (chipsRevealed >= round.choices.length) return;
+    if (chipsRevealed >= displayedChoices.length) return;
     const t = setTimeout(() => setChipsRevealed((n) => n + 1), CHIP_REVEAL_STAGGER_MS);
     return () => clearTimeout(t);
   }, [expanded, questionShown, chipsRevealed, roundIndex]);
@@ -740,7 +769,12 @@ export default function EvidenceChat({
             đoạn trao đổi khi gửi — tất cả cùng 1 dòng chảy, không còn tách
             riêng ra 1 "thẻ câu hỏi" tĩnh như trước. */}
         {round && (
-          <div className={styles.log} ref={logRef}>
+          <div
+            className={styles.log}
+            ref={logRef}
+            onWheel={handleUserScrollGesture}
+            onTouchMove={handleUserScrollGesture}
+          >
             {/* v20: lịch sử các câu ĐÃ qua — tĩnh, không tương tác, cuộn lên
                 trên như 1 đoạn chat thật thay vì biến mất mỗi khi sang câu.
                 Tách prompt thành nhiều bong bóng y hệt câu đang sống (trước
@@ -872,28 +906,60 @@ export default function EvidenceChat({
                 unmount đột ngột) đúng MỖI đáp án đó — các đáp án còn lại vẫn
                 đứng yên, chọn tiếp được ngay, không phải chờ cả khối ẩn/hiện
                 lại như trước. */}
-            {/* v24: bật lại khối chip — đây giờ là CÁCH TRẢ LỜI DUY NHẤT,
-                thay cho ô gõ tay (đã ẩn ở .typedRow bên dưới). */}
+            {/* v24 (theo yêu cầu người dùng, dựa theo chat.html tham khảo):
+                bấm 1 chip chỉ ĐIỀN đáp án vào ô nhập bên dưới (setTypedValue),
+                KHÔNG gửi luôn — gửi thật vẫn qua nút ➤/Enter (submitTyped),
+                y hệt lúc gõ tay. Chỉ còn 3 đáp án hiện ra (displayedChoices)
+                thay vì 4. Cả khối bọc trong .choicesWrap có nút mũi tên để
+                thu gọn/mở lại (xem handleUserScrollGesture ở trên). */}
             {questionShown && !answeredCorrectly && (
-              <div className={styles.choices}>
-                {round.choices.slice(0, chipsRevealed).map((c, i) => {
-                  const isWrongFlash = (phase === "wrongShown" || phase === "wrongReplying") && sentText === c;
-                  const isFaded = triedWrong.has(c);
-                  return (
-                    <button
-                      key={c}
-                      type="button"
-                      className={`${styles.chip} ${isWrongFlash ? styles.chipWrongFlash : ""} ${
-                        isFaded ? styles.chipFaded : ""
-                      }`}
-                      disabled={phase !== "idle" || isFaded}
-                      onClick={() => pickChip(c)}
-                    >
-                      <span className={styles.chipNum}>{i + 1}</span>
-                      {c}
-                    </button>
-                  );
-                })}
+              <div className={styles.choicesWrap}>
+                <button
+                  type="button"
+                  className={styles.choicesToggle}
+                  onClick={() => setAnswersCollapsed((c) => !c)}
+                  aria-label={answersCollapsed ? "Show answers" : "Hide answers"}
+                >
+                  <span>Quick replies</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="13"
+                    height="13"
+                    fill="none"
+                    className={!answersCollapsed ? styles.choicesToggleIconOpen : ""}
+                  >
+                    <path
+                      d="M5 9l7 7 7-7"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+                {!answersCollapsed && (
+                  <div className={styles.choices}>
+                    {displayedChoices.slice(0, chipsRevealed).map((c, i) => {
+                      const isWrongFlash = (phase === "wrongShown" || phase === "wrongReplying") && sentText === c;
+                      const isFaded = triedWrong.has(c);
+                      const isSelected = typedValue === c && !isWrongFlash && !isFaded;
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          className={`${styles.chip} ${isWrongFlash ? styles.chipWrongFlash : ""} ${
+                            isFaded ? styles.chipFaded : ""
+                          } ${isSelected ? styles.chipSelected : ""}`}
+                          disabled={phase !== "idle" || isFaded}
+                          onClick={() => setTypedValue(c)}
+                        >
+                          <span className={styles.chipNum}>{i + 1}</span>
+                          {c}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -997,28 +1063,26 @@ export default function EvidenceChat({
               👁
               {revealUsesLeft > 0 && <span className={styles.typedHintBadge}>{revealUsesLeft}</span>}
             </button>
-            {/* v24: ẩn ô gõ tay + nút gửi — đáp án giờ chọn bằng chip ở
-                khối .choices trong .log phía trên, không gõ tay nữa. Giữ
-                nguyên code/logic (typedValue/submitTyped, chỉ bọc
-                `false &&`) để dễ bật lại nếu sau này cần. */}
-            {false && (
-              <input
-                type="text"
-                className={styles.typedInput}
-                placeholder="Your Answer..."
-                value={typedValue}
-                maxLength={40}
-                autoComplete="off"
-                autoCorrect="off"
-                autoCapitalize="none"
-                spellCheck={false}
-                disabled={phase !== "idle" || !questionShown || answeredCorrectly}
-                onChange={(e) => setTypedValue(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.nativeEvent.isComposing) submitTyped();
-                }}
-              />
-            )}
+            {/* v24 (theo yêu cầu người dùng): khôi phục lại ô gõ tay — bấm
+                chip giờ chỉ ĐIỀN chữ vào đây (xem onClick của .chip phía
+                trên), gửi thật vẫn qua Enter/nút ➤ dưới đây, y hệt lúc gõ
+                tay trực tiếp. */}
+            <input
+              type="text"
+              className={styles.typedInput}
+              placeholder="Your Answer..."
+              value={typedValue}
+              maxLength={40}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={phase !== "idle" || !questionShown || answeredCorrectly}
+              onChange={(e) => setTypedValue(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing) submitTyped();
+              }}
+            />
             {/* v22: nút gợi ý — CHỈ mở bong bóng gợi ý nhỏ (nền vàng) ngay
                 dưới câu hỏi, không mở overlay lớn (đó là việc của nút mắt
                 riêng). */}
@@ -1039,19 +1103,15 @@ export default function EvidenceChat({
                   hintUsesLeft = 0 thật sự (hết sạch ngân sách). */}
               {hintUsesLeft > 0 && <span className={styles.typedHintBadge}>{hintUsesLeft}</span>}
             </button>
-            {/* v24: ẩn luôn nút gửi cùng với ô nhập ở trên (submitTyped chỉ
-                còn dùng trong nhánh false && input phía trên). */}
-            {false && (
-              <button
-                type="button"
-                className={styles.typedSend}
-                disabled={phase !== "idle" || !questionShown || answeredCorrectly || !typedValue.trim()}
-                onClick={submitTyped}
-                aria-label="Send answer"
-              >
-                ➤
-              </button>
-            )}
+            <button
+              type="button"
+              className={styles.typedSend}
+              disabled={phase !== "idle" || !questionShown || answeredCorrectly || !typedValue.trim()}
+              onClick={submitTyped}
+              aria-label="Send answer"
+            >
+              ➤
+            </button>
           </div>
         )}
 
