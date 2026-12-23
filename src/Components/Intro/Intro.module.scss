@@ -70,6 +70,25 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
+
+  // v24 (theo feedback — "lúc scroll bị 1 gạch xọc"): bản trước dùng
+  // mask-image mờ dần trên .log, nhưng mask cắt NGAY GIỮA bong bóng đang
+  // cuộn tạo 1 đường seam/gạch rõ rệt (lỗi dựng hình của mask-image khi
+  // chồng lên bubble có border-radius/box-shadow riêng). Đổi sang 1 lớp
+  // phủ gradient thường (không mask, không cuộn — đứng yên trên .log),
+  // mờ dần từ màu nền .stage xuống trong suốt, không cắt nội dung nên
+  // không còn seam.
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background: linear-gradient(to bottom, #f4f8fc, rgba(244, 248, 252, 0));
+    pointer-events: none;
+    z-index: 2;
+  }
 }
 
 .header {
@@ -132,12 +151,6 @@
   gap: 10px;
   padding-bottom: 4px;
   scrollbar-width: none;
-  // v24 (theo feedback — "đoạn này không khép, cần blur nhẹ"): khi cuộn
-  // xuống, bong bóng chat trôi lên sát mép trên, cắt đột ngột ngay dưới nút
-  // Download nổi đè lên (.top, z-index:3) — thêm mask mờ dần 28px đầu, chữ
-  // mờ nhạt ra thay vì bị cắt phẳng.
-  mask-image: linear-gradient(to bottom, transparent, #000 28px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 28px);
 
   &::-webkit-scrollbar {
     display: none;
@@ -156,7 +169,10 @@
   color: #1c2b3a;
   font-size: 14px;
   line-height: 1.4;
-  box-shadow: 0 6px 16px rgba(20, 40, 70, 0.12);
+  // v24 (theo feedback — "dropshadow nặng quá"): nhiều bong bóng xếp dọc
+  // sát nhau khiến bóng đổ của từng cái CỘNG DỒN nhìn thành 1 vệt xám đậm
+  // chạy dọc bên phải cả cụm chat — giảm hẳn blur/offset/độ đậm.
+  box-shadow: 0 2px 6px rgba(20, 40, 70, 0.06);
   opacity: 0;
   transform: translateY(10px) scale(0.97);
   animation: bubbleIn 0.35s cubic-bezier(0.2, 1, 0.4, 1) forwards;

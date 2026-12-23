@@ -199,6 +199,14 @@
 .log {
   display: flex;
   flex-direction: column;
+  // v24 (theo feedback — "bấm mũi tên mở quick replies nó không bám sát
+  // mép trắng, tạo 1 khoảng xanh đè lên"): khi .choices thu gọn, footerPanel
+  // thấp xuống NHƯNG .log (flex:1 1 auto) vẫn chiếm hết khoảng trống còn
+  // lại — nội dung chat (căn từ TRÊN xuống mặc định) để lộ 1 khoảng nền
+  // xanh trống phía DƯỚI cùng, ngay trên footerPanel. flex-end đẩy nội
+  // dung NGẮN dồn xuống đáy .log (sát footerPanel) khi chưa đủ dài để
+  // tràn — đúng kiểu neo-đáy quen thuộc của khung chat.
+  justify-content: flex-end;
   gap: 10px;
   width: 100%;
   flex: 1 1 auto;
@@ -233,11 +241,12 @@
 }
 // Selector kép để thắng ".replyThem" (khai báo SAU trong file, font-weight 400)
 // — trước đây ".questionBubble" đơn bị đè nên chữ không đậm.
-// v24 (theo design tham khảo): viền xanh ĐẬM/rõ hơn hẳn (trước rgba mờ 0.35),
-// bỏ padding-top:16px (không còn badge đè góc ngoài cần chừa chỗ — nhãn
-// "? QUESTION 0N" giờ nằm NGAY TRONG thẻ, xem .qLabel bên dưới).
+// v24 (theo feedback — "box Abby gửi đổi thành trắng cho dễ [đọc]", "question
+// thì không cần bọc xanh"): bỏ viền xanh bọc quanh thẻ câu hỏi, nền đổi từ
+// xám-xanh nhạt (.replyThem gốc) sang trắng — chỉ còn nhãn "? QUESTION 0N"
+// phân biệt với bong bóng thường, không cần viền/màu riêng nữa.
 .replyThem.questionBubble {
-  border: 1.5px solid #2684fa;
+  background: #fff;
   font-weight: 700;
 }
 
