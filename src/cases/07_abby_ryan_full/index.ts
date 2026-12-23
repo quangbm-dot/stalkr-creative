@@ -24,9 +24,12 @@ const fmtLabel = (d: Date) => d.toLocaleDateString("en-US", { weekday: "short", 
 
 const AUSTIN_DATE = addDays(9);
 
-// Build ra 2 bản độ dài 5/7 câu (xem __ROUNDS__ ở vite.config.ts) — luôn cắt
-// lấy N câu ĐẦU của chuỗi 7 câu đã chọn.
-const MAX_ROUNDS = __ROUNDS__;
+// v24 (final, theo yêu cầu người dùng): chốt cứng còn 3 câu (thay vì lệ
+// thuộc biến build __ROUNDS__ dùng chung nhiều case) — câu 3 trả lời đúng
+// là vào EndCard luôn, không còn câu 4. Không đụng logic isLastRound/
+// onAllSolved trong EvidenceChat.tsx — logic đó vẫn y hệt, chỉ đổi SỐ
+// LƯỢNG câu (evidenceRounds.length) nên tự động áp dụng.
+const MAX_ROUNDS = 3;
 
 function seededShuffle<T>(items: T[], seed: number): T[] {
   const out = [...items];
@@ -79,7 +82,7 @@ const QUESTIONS: {
   reply: string;
 }[] = [
   {
-    prompt: "Hi, I'm Abby — his girlfriend. Okay, it's his phone. For weeks it's been lighting up past midnight, and he turns it face down every time 😔 I bet he'd never save them under their real name. What did he save that suspicious contact as in his chatting app?",
+    prompt: "Hi, I'm Abby — his girlfriend. His phone's been lighting up past midnight, and he turns it face down every time 😔 What did he save that suspicious contact as in his chats?",
     answer: "DELETE LATER",
     decoys: ["Unknown", "Work - Mike", "Gym Buddy"],
     hint: "Open Messages and look at the list of chats — one contact name looks off.",
@@ -88,7 +91,7 @@ const QUESTIONS: {
     reply: "He always planned to hide this 💔",
   },
   {
-    prompt: "So he always planned to hide it. Four years together, and he keeps a contact he means to erase. What real name does he call this person in their chat?",
+    prompt: "So he always planned to hide it. Four years together, and still a secret. What real name does he call her in their chats?",
     answer: "Lauren",
     decoys: ["Megan", "Hannah", "Rachel"],
     hint: "Open that DELETE LATER chat and read what he calls her.",
@@ -97,7 +100,7 @@ const QUESTIONS: {
     reply: "A woman. Of course it's a woman 💔",
   },
   {
-    prompt: "A woman. Of course it's a woman 💔 We met at a friend's barbecue — I never imagined him swiping on strangers. Which dating app did they match on?",
+    prompt: "A woman. Of course it's a woman 💔 We met at a friend's barbecue. Which dating app did they match on?",
     answer: "Hinge",
     decoys: ["Tinder", "Bumble", "Facebook Dating"],
     hint: "Scroll all the way up in that chat to their very first message.",

@@ -135,25 +135,6 @@ function isCloseEnough(typed: string, correct: string): boolean {
   return levenshtein(a, b) <= threshold;
 }
 
-// v22: overlay "Reveal Hint" hiện VÀI định dạng viết thường/hoa khác nhau
-// của ĐÚNG 1 đáp án thật (round.correct) — không bịa thêm cách nói khác
-// (không có dữ liệu để làm đúng việc đó), chỉ đổi cách viết hoa/thường, nên
-// bấm gửi biến thể nào cũng khớp y hệt qua normalizeAnswer() ở trên, không
-// có rủi ro 1 biến thể lại bị tính sai. Loại trùng, tối đa 4 dòng — nhiều
-// đáp án (vd "$340", "6 months") không có đủ chữ cái để tạo ra 4 biến thể
-// khác nhau, lúc đó chỉ hiện bấy nhiêu dòng thật sự khác nhau, không đệm
-// thêm cho đủ 4.
-function answerFormatVariants(correct: string): string[] {
-  const title = correct.replace(/\S+/g, (w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
-  const sentence = correct.length ? correct[0].toUpperCase() + correct.slice(1).toLowerCase() : correct;
-  const candidates = [correct, correct.toLowerCase(), correct.toUpperCase(), title, sentence];
-  const out: string[] = [];
-  for (const c of candidates) {
-    if (!out.includes(c)) out.push(c);
-    if (out.length === 4) break;
-  }
-  return out;
-}
 // v20: 1 số case viết round.prompt thành 1 khối dài liền (không có "\n" tách
 // dòng thủ công, vd câu Q1 của nhiều case) — khi đó promptLines chỉ có ĐÚNG
 // 1 "dòng" rất dài, hiện "..." xong là cả khối chữ dài bật ra 1 lúc, mất hẳn
@@ -198,18 +179,14 @@ const CHIP_REVEAL_STAGGER_MS = 160;
 // chat. Hằng số giữ lại (thay vì xoá hẳn điều kiện) để còn chỗ bật/tắt
 // nhanh nếu sau này cần quay lại ô gõ tay.
 const CHIPS_HIDDEN = false;
-// v22 (fix theo feedback, bản cuối): 2 cơ chế gợi ý TÁCH RIÊNG hoàn toàn,
-// không dùng chung ngân sách:
-// - 💡 hint (bong bóng vàng nhỏ): mỗi CÂU chỉ dùng được 1 lần (dùng xong
-//   khoá luôn tới câu đó, câu khác lại dùng được) — NGOÀI RA còn 1 ngân
-//   sách tổng HINT_BUDGET_TOTAL lần cho CẢ case (dùng ở câu nào mất câu đó,
-//   không hồi lại); hết ngân sách tổng thì bấm (ở câu MỚI, chưa khoá) sẽ ra
-//   thẳng link store thay vì hiện gợi ý.
-// - 👁 Reveal Hint (overlay 4 đáp án): không khoá theo câu, chỉ có ngân
-//   sách tổng REVEAL_BUDGET_TOTAL lần cho cả case; hết thì bấm tiếp ra
-//   thẳng link store.
+// v22 (fix theo feedback): 💡 hint (bong bóng vàng nhỏ) — mỗi CÂU chỉ dùng
+// được 1 lần (dùng xong khoá luôn tới câu đó, câu khác lại dùng được) —
+// NGOÀI RA còn 1 ngân sách tổng HINT_BUDGET_TOTAL lần cho CẢ case (dùng ở
+// câu nào mất câu đó, không hồi lại); hết ngân sách tổng thì bấm (ở câu
+// MỚI, chưa khoá) sẽ ra thẳng link store thay vì hiện gợi ý.
+// v24 (final, theo yêu cầu người dùng): bỏ hẳn tính năng 👁 Reveal Hint
+// (overlay đáp án đầy đủ) — chỉ còn 💡 hint này.
 const HINT_BUDGET_TOTAL = 3;
-const REVEAL_BUDGET_TOTAL = 2;
 
 /**
  * v10: clone y hệt popup câu hỏi của V8 — 1 "thẻ câu hỏi" tĩnh (không phải
@@ -239,10 +216,6 @@ export default function EvidenceChat({
   // rồi thì khoá tới hết câu đó (nút disabled), sang câu mới reset lại
   // false (xem resetForRound). Độc lập với hintUsesLeft ở trên.
   const [hintUsedThisRound, setHintUsedThisRound] = useState(false);
-  // v22: ngân sách 👁 Reveal Hint — TÁCH RIÊNG hoàn toàn khỏi 💡 hint, chỉ
-  // có tổng REVEAL_BUDGET_TOTAL lần cho cả case, không khoá theo câu, không
-  // hồi lại khi sang round mới.
-  const [revealUsesLeft, setRevealUsesLeft] = useState(REVEAL_BUDGET_TOTAL);
   const [showHint, setShowHint] = useState(false);
   // v24 (theo feedback — "bấm hint sau khi trả lời sai thì nó hiện lên
   // TRÊN cả đáp án sai trước đó, đáng ra phải nối tiếp xuống dưới"): ghi
@@ -250,10 +223,6 @@ export default function EvidenceChat({
   // đúng vị trí đó khi gộp chung với wrongLog để render theo đúng thứ tự
   // THỜI GIAN thật, thay vì luôn cố định đứng TRƯỚC mọi wrongLog như cũ.
   const [hintInsertedAt, setHintInsertedAt] = useState(0);
-  // v22: overlay "Reveal Hint" toàn màn (mắt/bulb ở thanh gõ mở ra) — gộp
-  // lại ĐÚNG nội dung đã có (round.hint, round.choices) vào 1 khung lớn dễ
-  // đọc hơn, theo khung video tham khảo, KHÔNG phải dữ liệu/cơ chế mới.
-  const [showHintOverlay, setShowHintOverlay] = useState(false);
   // v20: xem định nghĩa Phase ở trên — bước hiện tại của mô phỏng chat.
   const [phase, setPhase] = useState<Phase>("idle");
   // Nội dung bong bóng "mình" đang hiện — null khi idle, "" rồi chạy dần
@@ -418,10 +387,9 @@ export default function EvidenceChat({
   const resetForRound = () => {
     setShowHint(false);
     setHintInsertedAt(0);
-    // v22 (fix theo feedback): hintUsesLeft (ngân sách TỔNG 💡 hint) và
-    // revealUsesLeft (ngân sách TỔNG 👁 reveal) KHÔNG reset ở đây nữa — cả
-    // 2 dùng chung cho cả case, giảm dần vĩnh viễn. Chỉ có khoá-theo-câu
-    // của 💡 hint (hintUsedThisRound) là reset mỗi round, cho dùng lại.
+    // v22 (fix theo feedback): hintUsesLeft (ngân sách TỔNG 💡 hint) KHÔNG
+    // reset ở đây nữa — dùng chung cho cả case, giảm dần vĩnh viễn. Chỉ có
+    // khoá-theo-câu của 💡 hint (hintUsedThisRound) là reset mỗi round.
     setHintUsedThisRound(false);
     setPhase("idle");
     setSentText(null);
@@ -436,7 +404,6 @@ export default function EvidenceChat({
     // v22: dọn luôn bản nháp đang gõ dở — không thì câu mới hiện ra vẫn còn
     // chữ của câu TRƯỚC trong ô nhập, lỡ tay Enter là gửi nhầm đáp án cũ.
     setTypedValue("");
-    setShowHintOverlay(false);
     if (typeTimer.current) clearInterval(typeTimer.current);
     if (dotsTimer.current) clearTimeout(dotsTimer.current);
   };
@@ -660,18 +627,6 @@ export default function EvidenceChat({
     setShowHint(true);
   };
 
-  // v22 (fix theo feedback): 👁 Reveal Hint TÁCH RIÊNG hoàn toàn khỏi 💡
-  // hint — không khoá theo câu, chỉ có ngân sách TỔNG revealUsesLeft cho cả
-  // case; hết thì bấm tiếp ra thẳng link store thay vì mở overlay.
-  const openHintOverlay = () => {
-    if (revealUsesLeft <= 0) {
-      openLinkApp();
-      return;
-    }
-    setRevealUsesLeft((n) => n - 1);
-    setShowHintOverlay(true);
-  };
-
   // QA review (#dev): lướt qua mọi câu hỏi/đáp án trong case mà không cần
   // thật sự tìm đúng manh mối trong phone — không đụng tới điểm/milestone/
   // confetti/teaser của luồng chơi thật.
@@ -759,11 +714,6 @@ export default function EvidenceChat({
 
           <div className={styles.headerText}>
             {round && <span className={styles.headerName}>{round.informant.name}</span>}
-            {/* v24 (theo design tham khảo): "Question X of Y" thay vì
-                "Question X/Y". */}
-            <span className={styles.headerSubtitle}>
-              Question {roundIndex + 1} of {caseData.evidenceTotal}
-            </span>
           </div>
 
           {/* v22: badge tym trang trí cạnh header, theo khung video tham
@@ -777,16 +727,11 @@ export default function EvidenceChat({
           </div>
         </div>
 
-        {/* v24 (theo design tham khảo): thanh tiến trình N đoạn ngay dưới
-            header — đoạn ĐÃ qua (kể cả câu đang làm) tô đậm, còn lại mờ. */}
-        <div className={styles.progressTrack} aria-hidden="true">
-          {Array.from({ length: caseData.evidenceTotal }).map((_, i) => (
-            <span
-              key={i}
-              className={`${styles.progressSeg} ${i <= roundIndex ? styles.progressSegActive : ""}`}
-            />
-          ))}
-        </div>
+        {/* v24 (final, theo yêu cầu người dùng — "bỏ đi thanh progress +
+            Question X/Y ở trên, tốn diện tích"): bỏ hẳn thanh tiến trình N
+            đoạn + dòng "Question X of Y" khỏi header — nhãn "? QUESTION 0N"
+            vẫn còn bên trong thẻ câu hỏi (.qLabel), đủ để người chơi biết
+            đang ở câu nào mà không chiếm thêm 1 hàng riêng phía trên. */}
 
         {/* v20: tạm ẩn thanh QA Back/Skip (nút vàng) để review UI thật cho
             sạch, không bị che/rối mắt — devReview/devPrev/devSkip vẫn giữ
@@ -1058,19 +1003,23 @@ export default function EvidenceChat({
                     (...)} khiến khối biến mất/hiện lại tức thì, không có
                     animation nào cả). */}
                 <div className={`${styles.choices} ${answersCollapsed ? styles.choicesCollapsed : ""}`}>
+                  {/* v24 (final, theo yêu cầu người dùng — "bỏ nút send, bấm
+                      đáp án là gửi luôn"): chip bấm là gửi NGAY (pickChip)
+                      như bản gốc, không còn điền-vào-ô-rồi-chờ-bấm-Send nữa —
+                      bỏ luôn trạng thái "đã chọn nhưng chưa gửi" (isSelected/
+                      chipSelected), không còn ý nghĩa gì khi gửi tức thì. */}
                   {displayedChoices.slice(0, chipsRevealed).map((c, i) => {
                     const isWrongFlash = (phase === "wrongShown" || phase === "wrongReplying") && sentText === c;
                     const isFaded = triedWrong.has(c);
-                    const isSelected = typedValue === c && !isWrongFlash && !isFaded;
                     return (
                       <button
                         key={c}
                         type="button"
                         className={`${styles.chip} ${isWrongFlash ? styles.chipWrongFlash : ""} ${
                           isFaded ? styles.chipFaded : ""
-                        } ${isSelected ? styles.chipSelected : ""}`}
+                        }`}
                         disabled={phase !== "idle" || isFaded}
-                        onClick={() => setTypedValue(c)}
+                        onClick={() => pickChip(c)}
                       >
                         <span className={styles.chipNum}>{String.fromCharCode(65 + i)}</span>
                         {c}
@@ -1088,24 +1037,9 @@ export default function EvidenceChat({
                 tránh giật layout. Không autoFocus — tránh bàn phím tự bật
                 lên ngay khi câu hỏi vừa hiện. */}
           <div className={styles.typedRow}>
-            {/* v22: nút mắt — lối vào RIÊNG cho overlay "Reveal Hint" đầy đủ
-                (đáp án + hướng dẫn). KHÁC với nút 💡 cạnh nó — nút đó chỉ mở
-                bong bóng gợi ý nhỏ (xem khối hintBubbleWrap trong .log). 2
-                nút khác hành vi, không trùng nhau. */}
-            <button
-              type="button"
-              className={styles.typedEyeBtn}
-              disabled={!questionShown || answeredCorrectly || phase !== "idle"}
-              onClick={openHintOverlay}
-              aria-label="View hint"
-            >
-              👁
-              {revealUsesLeft > 0 && <span className={styles.typedHintBadge}>{revealUsesLeft}</span>}
-            </button>
-            {/* v24 (theo yêu cầu người dùng): khôi phục lại ô gõ tay — bấm
-                chip giờ chỉ ĐIỀN chữ vào đây (xem onClick của .chip phía
-                trên), gửi thật vẫn qua Enter/nút ➤ dưới đây, y hệt lúc gõ
-                tay trực tiếp. */}
+            {/* v24 (final, theo yêu cầu người dùng): bỏ hẳn tính năng "Reveal
+                Hint" (nút mắt 👁 + overlay đáp án đầy đủ) — chỉ còn 💡 gợi ý
+                nhỏ. Gõ tay + Enter vẫn gửi được bình thường. */}
             <input
               type="text"
               className={styles.typedInput}
@@ -1142,6 +1076,11 @@ export default function EvidenceChat({
                   hintUsesLeft = 0 thật sự (hết sạch ngân sách). */}
               {hintUsesLeft > 0 && <span className={styles.typedHintBadge}>{hintUsesLeft}</span>}
             </button>
+            {/* v24 (final, theo yêu cầu người dùng — "vẫn có nút send nếu
+                user nhập đáp án"): chip bấm vẫn gửi NGAY (pickChip), nhưng
+                gõ tay vào ô "Your Answer..." thì cần nút này (hoặc Enter)
+                để gửi — cùng kích thước tròn 36px với nút 💡 bên cạnh cho
+                đều hàng, không còn to hơn (40px) như bản cũ. */}
             <button
               type="button"
               className={styles.typedSend}
@@ -1166,76 +1105,6 @@ export default function EvidenceChat({
           </div>
         )}
 
-        {/* v22: overlay "Reveal Hint" — mở bằng nút mắt/bulb ở thanh gõ
-            (openHintOverlay). Gộp lại ĐÚNG 2 nội dung đã có sẵn trong data
-            (round.hint, round.choices) vào 1 khung lớn dễ đọc, theo khung
-            video tham khảo — không thêm trường dữ liệu mới, không đổi
-            round.correct/choices/hint ở bất kỳ case nào. Đè TOÀN BỘ .sheet
-            (inset:0, xem comment SCSS) nên không cần xử lý z-index riêng
-            với header/log/footer bên dưới. */}
-        {/* v22 (sau review): chỉ đóng khi trả lời ĐÚNG hẳn (answeredCorrectly)
-            — review chỉ ra nếu không, overlay có thể vẫn đứng che mất lời
-            đáp đúng/sai đang "nhắn" ra sau khi gửi từ bên trong overlay. */}
-        {round && showHintOverlay && !answeredCorrectly && (
-          <div className={styles.hintOverlay}>
-            {/* v22 (sau feedback): dialog trước cao kịch .sheet (inset:0),
-                ở app thật ngắn hơn nhiều — tách riêng lớp nền mờ (.hintOverlay,
-                phủ hết) với 1 "sheet" con cao theo ĐÚNG nội dung, chặn trần
-                bằng max-height, neo đáy — ngắn khi nội dung ít, chỉ cuộn khi
-                thật sự tràn quá max-height. */}
-            <div className={styles.hintSheet}>
-              <button
-                type="button"
-                className={styles.hintOverlayClose}
-                onClick={() => setShowHintOverlay(false)}
-                aria-label="Close hint"
-              >
-                ✕
-              </button>
-              <div className={styles.hintOverlayScroll}>
-              <span className={styles.hintOverlayLabel}>
-                Question {roundIndex + 1} · Answer unlocked
-              </span>
-              <h3 className={styles.hintOverlayQuestion}>
-                {promptLines[promptLines.length - 1]}
-              </h3>
-              <div className={styles.hintHowCard}>
-                <span className={styles.hintHowMark}>💡</span>
-                <span className={styles.hintHowLabel}>How to find it</span>
-                <p className={styles.hintHowText}>{round.hint}</p>
-              </div>
-              {/* v22 (sau review + feedback): CHỈ hiện biến thể của ĐÚNG
-                  round.correct (round.choices còn gồm cả đáp án NHIỄU/decoy
-                  để làm chip sai trước đây, hiện hết dưới nhãn "đúng" sẽ nói
-                  dối người chơi — bấm vào vẫn báo sai). Hiện vài CÁCH VIẾT
-                  hoa/thường khác nhau của cùng 1 đáp án (answerFormatVariants)
-                  để giống khung video tham khảo (nhiều dòng "đáp án đúng")
-                  mà không cần bịa thêm dữ liệu case mới — gửi biến thể nào
-                  cũng khớp y hệt vì evaluate() đã so khớp chuẩn hoá. */}
-              <div className={styles.hintAnswersHead}>
-                <span>Correct answers</span>
-                <span>Tap to send</span>
-              </div>
-              {answerFormatVariants(round.correct).map((c) => (
-                <div key={c} className={styles.hintAnswerRow}>
-                  <span>{c}</span>
-                  <button
-                    type="button"
-                    className={styles.hintAnswerSend}
-                    disabled={phase !== "idle"}
-                    onClick={() => {
-                      setShowHintOverlay(false);
-                      pickChip(c);
-                    }}
-                  >
-                    ➤ Send
-                  </button>
-                </div>
-              ))}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
       {showConfetti && <Confetti />}

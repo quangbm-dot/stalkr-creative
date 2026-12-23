@@ -131,34 +131,6 @@
   text-overflow: ellipsis;
 }
 
-.headerSubtitle {
-  color: rgba(11, 31, 58, 0.55);
-  font-family: var(--font-sans);
-  font-weight: 600;
-  font-size: 11.5px;
-}
-
-// v24 (theo design tham khảo): thanh N đoạn ngay dưới header — đoạn đã qua
-// (kể cả câu hiện tại) tô đậm xanh, còn lại mờ trắng trong suốt.
-.progressTrack {
-  flex: 0 0 auto;
-  width: 100%;
-  display: flex;
-  gap: 5px;
-  margin-top: 10px;
-}
-
-.progressSeg {
-  flex: 1 1 0;
-  height: 5px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.65);
-}
-
-.progressSegActive {
-  background: var(--meta-accent);
-}
-
 // v22: hàng icon trang trí (tym/folder/cờ) cạnh header — xem comment JSX,
 // không có logic thật phía sau, chỉ đứng cho giống khung game của video.
 .headerIcons {
@@ -456,13 +428,6 @@
   }
 }
 
-// v24: chip đang được chọn (đã điền vào ô nhập, CHƯA bấm gửi) — viền/nền
-// đậm hơn hẳn 1 chip thường, để người chơi thấy rõ đang chọn dòng nào
-// trước khi bấm ➤ gửi thật (giống trạng thái aria-pressed của bản mẫu).
-.chip.chipSelected {
-  background: #cce7ff;
-  border-color: #398dff;
-}
 
 // Selector kép ".chip.xxx" để thắng ".chip:disabled" (cùng lúc nút này
 // cũng bị disabled khi đang chớp đỏ/đã mờ) — không thì bị đè mờ 0.45 theo
@@ -560,16 +525,19 @@
   }
 }
 
-.typedEyeBtn {
+// v24 (final, theo feedback — "vòng tròn 2 nút bé quá không đồng bộ với
+// Your Answer"): đo thật .typedInput cao ~49.6px (padding 12px + font 14px +
+// border) — 2 nút tròn trước chỉ 36px, thấp lùn hẳn xuống cạnh ô nhập. Nâng
+// lên 48px cho cao bằng input, icon bên trong cũng phóng to theo cho cân.
+.typedHintBtn {
   position: relative;
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: none;
-  background: linear-gradient(135deg, #5fd6d6, var(--meta-accent));
-  color: #fff;
-  font-size: 15px;
+  border: 1px solid rgba(47, 143, 224, 0.18);
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 20px;
   line-height: 1;
   display: flex;
   align-items: center;
@@ -582,16 +550,15 @@
   }
 }
 
-.typedHintBtn {
-  position: relative;
+.typedSend {
   flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
-  border: 1px solid rgba(47, 143, 224, 0.18);
-  background: rgba(255, 255, 255, 0.85);
-  font-size: 16px;
-  line-height: 1;
+  border: none;
+  background: linear-gradient(135deg, var(--grad-3), var(--grad-2));
+  color: #fff;
+  font-size: 18px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -618,184 +585,6 @@
   font-size: 9px;
   line-height: 15px;
   text-align: center;
-}
-
-// v22: overlay "Reveal Hint" toàn .sheet — xem comment JSX. inset:0 là ĐỦ để
-// phủ sát mép .sheet (vị trí absolute tính theo padding-box của ancestor
-// .sheet, tức bằng đúng toàn bộ .sheet, không cần trừ âm padding của nó —
-// bản trước dùng -14px/-16px/-16px/-16px, đẩy TRÀN ra ngoài rồi bị chính
-// overflow:hidden của .sheet cắt ngược lại, khiến nút đóng (top/right cố
-// định theo overlay) bị lẹm góc và nội dung dính sát mép, review bắt được).
-// v22 (sau feedback): lớp nền mờ phủ hết .sheet, chỉ để tách sheet con ra
-// khỏi khung chat phía sau — bản thân nó không còn mang nền sparkly/bo góc
-// nữa (xem .hintSheet), chỉ căn sheet con xuống đáy.
-.hintOverlay {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  background: rgba(10, 20, 35, 0.45);
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-// v22 (sau feedback: "dialog dài quá, app thật ngắn hơn nhiều"): KHÔNG còn
-// cao kịch .sheet nữa — cao theo đúng nội dung, chặn trần bằng max-height,
-// chỉ cuộn bên trong (.hintOverlayScroll) khi nội dung thật sự tràn quá.
-.hintSheet {
-  position: relative;
-  max-height: 78%;
-  border-radius: 22px 22px 0 0;
-  background-color: #eaf4fb;
-  background-image:
-    radial-gradient(1px 1px at 20% 30%, rgba(47, 143, 224, 0.35) 50%, transparent 51%),
-    radial-gradient(1px 1px at 65% 15%, rgba(47, 143, 224, 0.3) 50%, transparent 51%),
-    radial-gradient(1px 1px at 40% 75%, rgba(47, 143, 224, 0.3) 50%, transparent 51%);
-  background-size: 61px 61px, 97px 97px, 149px 149px;
-  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.28);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.hintOverlayClose {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 1;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: none;
-  background: #fff;
-  box-shadow: 0 2px 8px rgba(20, 40, 70, 0.2);
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.hintOverlayScroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 44px 18px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.hintOverlayLabel {
-  align-self: center;
-  // v22 (sau feedback + review): var(--meta-accent) (#2f8fe0) quá nhạt trên
-  // nền overlay (#eaf4fb) lẫn trên nền trắng của .hintHowCard — đổi sang
-  // var(--grad-2) (#145da0, đậm hơn) cho rõ chữ hơn hẳn.
-  color: var(--grad-2);
-  font-family: var(--font-sans);
-  font-weight: 800;
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.hintOverlayQuestion {
-  margin: 0;
-  text-align: center;
-  color: #0b1f3a;
-  font-family: var(--font-sans);
-  font-weight: 800;
-  font-size: 19px;
-  line-height: 1.3;
-}
-
-.hintHowCard {
-  position: relative;
-  padding: 13px 14px 11px;
-  border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 4px 16px rgba(20, 40, 70, 0.08);
-}
-
-.hintHowMark {
-  font-size: 14px;
-  margin-right: 6px;
-}
-
-.hintHowLabel {
-  color: var(--grad-2);
-  font-family: var(--font-sans);
-  font-weight: 800;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.hintHowText {
-  margin: 8px 0 0;
-  color: #0b1f3a;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 14.5px;
-  line-height: 1.4;
-}
-
-.hintAnswersHead {
-  display: flex;
-  justify-content: space-between;
-  color: rgba(11, 31, 58, 0.5);
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 11px;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.hintAnswerRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: #fff;
-  color: #0b1f3a;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 14px;
-  box-shadow: 0 2px 10px rgba(20, 40, 70, 0.06);
-}
-
-.hintAnswerSend {
-  flex: 0 0 auto;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: none;
-  background: linear-gradient(135deg, var(--grad-3), var(--grad-2));
-  color: #fff;
-  font-family: var(--font-sans);
-  font-weight: 800;
-  font-size: 12.5px;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-}
-
-.typedSend {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: none;
-  background: linear-gradient(135deg, var(--grad-3), var(--grad-2));
-  color: #fff;
-  font-size: 15px;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: default;
-  }
 }
 
 .snoopWrap {
