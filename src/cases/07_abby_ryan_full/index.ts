@@ -60,17 +60,15 @@ const page2: AppIcon[] = [icon("weather", "Weather"), icon("calculator", "Calcul
 
 // Intro.tsx (v10) tự chạy tuần tự đúng mảng này (gõ chữ rồi mờ dần sang bước
 // kế, dừng ở "choices"/"cta") — không có text-matching ẩn như CinematicSurveillance.
+// v24 (theo yêu cầu người dùng — "intro sửa ngắn 4 câu"): rút intro về
+// đúng 4 dòng kịch bản gửi, bỏ hẳn bước reveal ảnh và bước choices 2 lựa
+// chọn (không có trong kịch bản mới) — vào thẳng CTA sau dòng cuối.
 const hire: HireStep[] = [
   { type: "msgs", text: "Hey... I think my boyfriend is hiding something from me. 🥺" },
-  { type: "msgs", text: "We've been together four years. He's always been so sweet to me." },
-  { type: "reveal", text: "I thought we were just an ordinary, happy couple.", src: img("abby_ryan_duo"), label: "Abby & Ryan" },
-  { type: "msgs", text: "But lately, his phone keeps lighting up after midnight." },
-  { type: "msgs", text: "This morning, he rushed out and left his phone behind." },
-  { type: "msgs", text: "I even heard a woman's voice calling his name from a car outside." },
-  { type: "msgs", text: "I'm scared of what I might find. Can you help me check his phone?" },
-  { type: "choices", options: ["Check his phone 🔍", "Don't jump to conclusions yet"] },
-  { type: "msgs", text: "Thank you. I just need to know, one way or another." },
-  { type: "cta", label: "Check his phone 🔍" },
+  { type: "msgs", text: "This morning, he rushed off to the gym and left his phone behind." },
+  { type: "msgs", text: "I heard a woman calling his name from a car outside." },
+  { type: "msgs", text: "I'm scared of what I might find. Can you check his phone for me?" },
+  { type: "cta", label: "Check his phone" },
 ];
 
 // v24 (kịch bản mới theo yêu cầu người dùng): 4 câu, nội dung bám sát kịch
