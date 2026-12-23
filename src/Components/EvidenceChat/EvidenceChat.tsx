@@ -244,6 +244,12 @@ export default function EvidenceChat({
   // hồi lại khi sang round mới.
   const [revealUsesLeft, setRevealUsesLeft] = useState(REVEAL_BUDGET_TOTAL);
   const [showHint, setShowHint] = useState(false);
+  // v24 (theo feedback — "bấm hint sau khi trả lời sai thì nó hiện lên
+  // TRÊN cả đáp án sai trước đó, đáng ra phải nối tiếp xuống dưới"): ghi
+  // lại wrongLog.length NGAY lúc bấm hint — tức bong bóng hint sẽ chen vào
+  // đúng vị trí đó khi gộp chung với wrongLog để render theo đúng thứ tự
+  // THỜI GIAN thật, thay vì luôn cố định đứng TRƯỚC mọi wrongLog như cũ.
+  const [hintInsertedAt, setHintInsertedAt] = useState(0);
   // v22: overlay "Reveal Hint" toàn màn (mắt/bulb ở thanh gõ mở ra) — gộp
   // lại ĐÚNG nội dung đã có (round.hint, round.choices) vào 1 khung lớn dễ
   // đọc hơn, theo khung video tham khảo, KHÔNG phải dữ liệu/cơ chế mới.
@@ -336,6 +342,24 @@ export default function EvidenceChat({
     return round.choices.filter((_, i) => i !== lastWrongIdx);
   })();
 
+  // v24 (fix theo feedback — "bấm hint sau khi trả lời sai thì nó hiện lên
+  // TRÊN cả đáp án sai trước đó"): tách JSX bong bóng hint ra 1 biến dùng
+  // chung, để chèn vào ĐÚNG vị trí (xem hintInsertedAt) khi gộp với
+  // wrongLog bên dưới, thay vì lặp lại y hệt ở 2 chỗ.
+  const hintBubbleNode = round && questionShown && showHint && !answeredCorrectly && (
+    <div className={styles.bubbleRow}>
+      <div className={styles.hintBubbleWrap}>
+        <span className={styles.hintMark}>💡</span>
+        <div className={styles.hintBubble}>
+          {round.hint}
+          <button type="button" className={styles.hintBubbleBack} onClick={() => onExpandedChange(false)}>
+            ← Back to the phone
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
   // v20: CHỈ khung chat (.log) cuộn — header/ô nhập/nút snoop đứng yên cố
   // định phía trên/dưới nó (xem .sheet/.log trong scss: sheet giờ
   // overflow:hidden, log mới là vùng overflow-y:auto thật sự). Trước đây cả
@@ -393,6 +417,7 @@ export default function EvidenceChat({
   // roundIndex mới và mọi state dọn dẹp luôn xuất hiện CÙNG 1 khung hình.
   const resetForRound = () => {
     setShowHint(false);
+    setHintInsertedAt(0);
     // v22 (fix theo feedback): hintUsesLeft (ngân sách TỔNG 💡 hint) và
     // revealUsesLeft (ngân sách TỔNG 👁 reveal) KHÔNG reset ở đây nữa — cả
     // 2 dùng chung cho cả case, giảm dần vĩnh viễn. Chỉ có khoá-theo-câu
@@ -631,6 +656,7 @@ export default function EvidenceChat({
     }
     setHintUsesLeft((n) => n - 1);
     setHintUsedThisRound(true);
+    setHintInsertedAt(wrongLog.length);
     setShowHint(true);
   };
 
@@ -893,38 +919,24 @@ export default function EvidenceChat({
               );
             })}
 
-            {/* v20: gợi ý là 1 tin nhắn trong khung chat (nền vàng cam +
-                badge 💡 đè góc). v22: thêm nút "Back to the phone" bên
-                dưới — bấm để thu gọn popup lại, quay về điện thoại tìm/đọc
-                thêm (giống đúng nút trong ảnh mẫu), KHÔNG đụng gì tới logic
-                useHint/hintUsesLeft. */}
-            {questionShown && showHint && !answeredCorrectly && (
-              <div className={styles.bubbleRow}>
-                <div className={styles.hintBubbleWrap}>
-                  <span className={styles.hintMark}>💡</span>
-                  <div className={styles.hintBubble}>
-                    {round.hint}
-                    <button
-                      type="button"
-                      className={styles.hintBubbleBack}
-                      onClick={() => onExpandedChange(false)}
-                    >
-                      ← Back to the phone
-                    </button>
-                  </div>
+            {/* v24 (fix theo feedback): bong bóng hint (nền vàng cam + badge
+                💡) giờ chen vào ĐÚNG vị trí thời gian thật so với các lượt
+                trả lời sai — chen TRƯỚC lượt sai thứ (hintInsertedAt), hoặc
+                sau TẤT CẢ nếu bấm hint sau khi đã có đủ lượt sai đó rồi
+                (xem hintInsertedAt ở useHint()). Trước đây hint luôn đứng
+                CỐ ĐỊNH ngay sau câu hỏi bất kể bấm trước hay sau khi đã trả
+                lời sai, gây lộn ngược thứ tự hội thoại thật. Các lượt sai
+                vẫn đứng yên vĩnh viễn (.noEntrance), không tự biến mất. */}
+            {wrongLog.map((w, i) => (
+              <div key={i}>
+                {hintInsertedAt === i && hintBubbleNode}
+                <div className={styles.replyChat}>
+                  <div className={`${styles.replyMe} ${styles.replyWrong} ${styles.noEntrance}`}>{w.text}</div>
+                  <div className={`${styles.replyThem} ${styles.noEntrance}`}>{w.reply}</div>
                 </div>
               </div>
-            )}
-
-            {/* v22 (fix): các lượt trả lời SAI đã chốt xong trong round này —
-                đứng yên vĩnh viễn (.noEntrance, không replay hiệu ứng mỗi
-                lần re-render), KHÔNG tự biến mất như trước nữa. */}
-            {wrongLog.map((w, i) => (
-              <div key={i} className={styles.replyChat}>
-                <div className={`${styles.replyMe} ${styles.replyWrong} ${styles.noEntrance}`}>{w.text}</div>
-                <div className={`${styles.replyThem} ${styles.noEntrance}`}>{w.reply}</div>
-              </div>
             ))}
+            {hintInsertedAt === wrongLog.length && hintBubbleNode}
 
             {/* v20: bấm chọn 1 đáp án — bong bóng "mình" hiện "..." (đang
                 nhập) 1 nhịp trước (giống hệt kiểu "đang nhập" của informant),
