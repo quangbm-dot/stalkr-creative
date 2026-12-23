@@ -1097,8 +1097,12 @@ export default function EvidenceChat({
               🔍 keep snooping his phone
             </button>
             {/* Chưa tìm ra manh mối VÀ chưa trả lời đúng — bàn tay trỏ vào
-                đây gợi ý đi tìm trước (không bắt buộc, chỉ là gợi ý). */}
-            {!unlocked && !answeredCorrectly && <span className={styles.snoopHint}>👆</span>}
+                đây gợi ý đi tìm trước (không bắt buộc, chỉ là gợi ý).
+                v24 (theo feedback — "đoạn loading text và câu hỏi xong rồi
+                mới hiện bàn tay"): thêm questionShown — trước bàn tay hiện
+                ngay cả lúc câu hỏi còn đang gõ chữ/"...", giờ chỉ hiện SAU
+                KHI câu hỏi đã gõ xong hoàn toàn. */}
+            {questionShown && !unlocked && !answeredCorrectly && <span className={styles.snoopHint}>👆</span>}
           </div>
         )}
 

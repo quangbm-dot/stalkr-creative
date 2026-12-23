@@ -616,10 +616,17 @@
 // vài % để chếch nhẹ sang phải. Dùng "left" (không phải "transform:
 // translateX") để không bị animation choiceTap (set thẳng "transform" mỗi
 // keyframe) ghi đè mất độ lệch này.
+// v24 (theo feedback — "tay bị che mất, zoom in out nhiều hơn thì k bị cụt
+// nhiều"): .sheet cha (bọc ngoài .snoopWrap) có overflow:hidden — phần bàn
+// tay tràn QUÁ xa xuống dưới mép .sheet bị cắt mất. Giảm bớt "bottom" (ít
+// âm hơn, -12px → -4px) để bàn tay nằm gần trong mép .sheet hơn, đỡ bị cắt;
+// đồng thời đổi animation từ chỉ dịch chuyển (translate) sang phóng to/nhỏ
+// (scale) rõ hơn — nhìn như đang "nhấn" thật, cũng bớt cảm giác bị hụt mất
+// 1 phần khi còn chạm mép.
 .snoopHint {
   position: absolute;
   z-index: 5;
-  bottom: -12px;
+  bottom: -4px;
   left: 58%;
   font-size: 32px;
   line-height: 1;
@@ -631,10 +638,10 @@
 
 @keyframes choiceTap {
   0%, 100% {
-    transform: translate(0, 0);
+    transform: translate(0, 0) scale(0.9);
   }
   50% {
-    transform: translate(-3px, -3px);
+    transform: translate(-3px, -3px) scale(1.25);
   }
 }
 
