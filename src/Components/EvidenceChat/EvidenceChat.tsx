@@ -416,15 +416,18 @@ export default function EvidenceChat({
     if (dotsTimer.current) clearTimeout(dotsTimer.current);
   };
 
-  // v20: SAU KHI câu hỏi hiện xong (questionShown), hiện lần lượt từng đáp
-  // án gợi ý 1 — không bật nguyên khối 4 cái cùng lúc (nhìn đột ngột/giật so
-  // với nhịp gõ-từ-từ của câu hỏi ngay phía trên).
+  // v24 (theo yêu cầu người dùng — "hiện từng cái giật lắm"): bỏ hẳn kiểu
+  // hiện LẦN LƯỢT từng đáp án 1 (trước đây mỗi đáp án 1 tick + 1 lần cuộn
+  // riêng, cộng dồn lại nhìn giật) — giờ hiện ĐỦ 3 đáp án CÙNG 1 lúc, chỉ
+  // chờ 1 nhịp ngắn sau khi câu hỏi gõ xong rồi bật hẳn cả khối, mỗi chip
+  // tự fade-in nhẹ (CSS chipIn) trong cùng 1 khung hình — mượt hơn hẳn so
+  // với 3 lần setState rời rạc.
   useEffect(() => {
     if (CHIPS_HIDDEN || !expanded || !questionShown || !round) return;
     if (chipsRevealed >= displayedChoices.length) return;
-    const t = setTimeout(() => setChipsRevealed((n) => n + 1), CHIP_REVEAL_STAGGER_MS);
+    const t = setTimeout(() => setChipsRevealed(displayedChoices.length), CHIP_REVEAL_STAGGER_MS);
     return () => clearTimeout(t);
-  }, [expanded, questionShown, chipsRevealed, roundIndex]);
+  }, [expanded, questionShown, chipsRevealed, roundIndex, displayedChoices.length]);
 
   // v20: lần lượt "nhắn" từng dòng của round.prompt vào khung chat — mỗi
   // dòng gõ "..." xong (thời gian tỉ lệ độ dài dòng, xem questionTypingDuration)
@@ -1036,29 +1039,33 @@ export default function EvidenceChat({
                     />
                   </svg>
                 </button>
-                {!answersCollapsed && (
-                  <div className={styles.choices}>
-                    {displayedChoices.slice(0, chipsRevealed).map((c, i) => {
-                      const isWrongFlash = (phase === "wrongShown" || phase === "wrongReplying") && sentText === c;
-                      const isFaded = triedWrong.has(c);
-                      const isSelected = typedValue === c && !isWrongFlash && !isFaded;
-                      return (
-                        <button
-                          key={c}
-                          type="button"
-                          className={`${styles.chip} ${isWrongFlash ? styles.chipWrongFlash : ""} ${
-                            isFaded ? styles.chipFaded : ""
-                          } ${isSelected ? styles.chipSelected : ""}`}
-                          disabled={phase !== "idle" || isFaded}
-                          onClick={() => setTypedValue(c)}
-                        >
-                          <span className={styles.chipNum}>{String.fromCharCode(65 + i)}</span>
-                          {c}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
+                {/* v24 (theo yêu cầu người dùng — "ẩn dialog cũng bị giật"):
+                    LUÔN mount sẵn .choices, chỉ đổi class để CSS tự chuyển
+                    động mượt (max-height/opacity) khi thu gọn — thay vì
+                    unmount/mount đột ngột (trước đây {!answersCollapsed &&
+                    (...)} khiến khối biến mất/hiện lại tức thì, không có
+                    animation nào cả). */}
+                <div className={`${styles.choices} ${answersCollapsed ? styles.choicesCollapsed : ""}`}>
+                  {displayedChoices.slice(0, chipsRevealed).map((c, i) => {
+                    const isWrongFlash = (phase === "wrongShown" || phase === "wrongReplying") && sentText === c;
+                    const isFaded = triedWrong.has(c);
+                    const isSelected = typedValue === c && !isWrongFlash && !isFaded;
+                    return (
+                      <button
+                        key={c}
+                        type="button"
+                        className={`${styles.chip} ${isWrongFlash ? styles.chipWrongFlash : ""} ${
+                          isFaded ? styles.chipFaded : ""
+                        } ${isSelected ? styles.chipSelected : ""}`}
+                        disabled={phase !== "idle" || isFaded}
+                        onClick={() => setTypedValue(c)}
+                      >
+                        <span className={styles.chipNum}>{String.fromCharCode(65 + i)}</span>
+                        {c}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             )}
 

@@ -404,12 +404,27 @@
   transform: rotate(180deg);
 }
 
+// v24 (theo yêu cầu người dùng — "ẩn dialog cũng bị giật"): LUÔN mount sẵn
+// (xem .tsx), chỉ đổi max-height/opacity để CHUYỂN ĐỘNG mượt lúc thu gọn/mở
+// lại — max-height 400px dư sức chứa 3 chip (~46px/dòng + gap), không cần
+// đo chiều cao thật bằng JS.
 .choices {
   display: flex;
   flex-direction: column;
   gap: 8px;
   width: 100%;
   margin-bottom: 14px;
+  max-height: 400px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 0.28s ease, opacity 0.2s ease, margin-bottom 0.28s ease;
+}
+
+.choices.choicesCollapsed {
+  max-height: 0;
+  opacity: 0;
+  margin-bottom: 0;
+  pointer-events: none;
 }
 
 // v24: chọn SAI không ẩn/thu nhỏ khỏi danh sách nữa — giữ nguyên 3 dòng ở
