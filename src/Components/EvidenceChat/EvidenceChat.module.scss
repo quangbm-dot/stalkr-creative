@@ -199,14 +199,6 @@
 .log {
   display: flex;
   flex-direction: column;
-  // v24 (theo feedback — "bấm mũi tên mở quick replies nó không bám sát
-  // mép trắng, tạo 1 khoảng xanh đè lên"): khi .choices thu gọn, footerPanel
-  // thấp xuống NHƯNG .log (flex:1 1 auto) vẫn chiếm hết khoảng trống còn
-  // lại — nội dung chat (căn từ TRÊN xuống mặc định) để lộ 1 khoảng nền
-  // xanh trống phía DƯỚI cùng, ngay trên footerPanel. flex-end đẩy nội
-  // dung NGẮN dồn xuống đáy .log (sát footerPanel) khi chưa đủ dài để
-  // tràn — đúng kiểu neo-đáy quen thuộc của khung chat.
-  justify-content: flex-end;
   gap: 10px;
   width: 100%;
   flex: 1 1 auto;
@@ -220,6 +212,18 @@
   // không giúp được gì cho phần tràn lên bên TRONG nó).
   padding-top: 10px;
   padding-bottom: 4px;
+
+  // v24 (fix sau feedback — "không scroll được lên trên"): justify-
+  // content:flex-end từng dùng ở đây để neo nội dung NGẮN xuống đáy (tránh
+  // khoảng xanh trống phía trên footerPanel) có 1 lỗi flexbox/overflow kinh
+  // điển — khi nội dung DÀI tràn ra, trình duyệt khoá luôn hướng cuộn lên
+  // đầu (phần tràn phía trên không cuộn tới được nữa). Thay bằng margin-top:
+  // auto chỉ trên PHẦN TỬ ĐẦU TIÊN — vẫn đẩy nội dung ngắn xuống đáy y hệt,
+  // nhưng không đụng tới justify-content nên cuộn lên/xuống bình thường khi
+  // nội dung tràn.
+  > :first-child {
+    margin-top: auto;
+  }
 }
 
 // Ghép 1 bubble (câu hỏi/đang nhập/gợi ý) với nút 💡 cạnh nó.
