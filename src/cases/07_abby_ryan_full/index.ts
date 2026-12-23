@@ -24,12 +24,12 @@ const fmtLabel = (d: Date) => d.toLocaleDateString("en-US", { weekday: "short", 
 
 const AUSTIN_DATE = addDays(9);
 
-// v24 (final, theo yêu cầu người dùng): chốt cứng còn 3 câu (thay vì lệ
-// thuộc biến build __ROUNDS__ dùng chung nhiều case) — câu 3 trả lời đúng
-// là vào EndCard luôn, không còn câu 4. Không đụng logic isLastRound/
-// onAllSolved trong EvidenceChat.tsx — logic đó vẫn y hệt, chỉ đổi SỐ
-// LƯỢNG câu (evidenceRounds.length) nên tự động áp dụng.
-const MAX_ROUNDS = 3;
+// v24 (kịch bản mới theo yêu cầu người dùng): chốt cứng 4 câu (kịch bản
+// gửi có đúng 4 mục QUESTION 01-04, dù ghi chú ban đầu nói "5 câu" — xem
+// tin nhắn trả lời). Không đụng logic isLastRound/onAllSolved trong
+// EvidenceChat.tsx — logic đó vẫn y hệt, chỉ đổi SỐ LƯỢNG câu
+// (evidenceRounds.length) nên tự động áp dụng.
+const MAX_ROUNDS = 4;
 
 function seededShuffle<T>(items: T[], seed: number): T[] {
   const out = [...items];
@@ -61,16 +61,24 @@ const page2: AppIcon[] = [icon("weather", "Weather"), icon("calculator", "Calcul
 // Intro.tsx (v10) tự chạy tuần tự đúng mảng này (gõ chữ rồi mờ dần sang bước
 // kế, dừng ở "choices"/"cta") — không có text-matching ẩn như CinematicSurveillance.
 const hire: HireStep[] = [
-  { type: "msgs", text: "Hey... are you the one who finds out the truth about people? 🥺" },
-  { type: "msgs", text: "Ryan and I have been together 4 years. A cat named Pickles, a tiny apartment, Sunday pancakes." },
-  { type: "reveal", text: "I thought we were the boring, happy kind.", src: img("abby_ryan_duo"), label: "Abby & Ryan" },
-  { type: "msgs", text: "For weeks his phone has lit up past midnight. Every time, he turns it face down." },
-  { type: "msgs", text: "He left his phone with me this morning. I can't make myself look." },
-  { type: "choices", options: ["I'll check his phone 🔍", "Don't jump to conclusions yet"] },
+  { type: "msgs", text: "Hey... I think my boyfriend is hiding something from me. 🥺" },
+  { type: "msgs", text: "We've been together four years. He's always been so sweet to me." },
+  { type: "reveal", text: "I thought we were just an ordinary, happy couple.", src: img("abby_ryan_duo"), label: "Abby & Ryan" },
+  { type: "msgs", text: "But lately, his phone keeps lighting up after midnight." },
+  { type: "msgs", text: "This morning, he rushed out and left his phone behind." },
+  { type: "msgs", text: "I even heard a woman's voice calling his name from a car outside." },
+  { type: "msgs", text: "I'm scared of what I might find. Can you help me check his phone?" },
+  { type: "choices", options: ["Check his phone 🔍", "Don't jump to conclusions yet"] },
   { type: "msgs", text: "Thank you. I just need to know, one way or another." },
-  { type: "cta", label: "Open Ryan's phone 🔍" },
+  { type: "cta", label: "Check his phone 🔍" },
 ];
 
+// v24 (kịch bản mới theo yêu cầu người dùng): 4 câu, nội dung bám sát kịch
+// bản video gửi — DELETE LATER (Messages) → số tiền gym ($340, Gmail) →
+// món quà $500 (đồ lót ren đỏ, Gmail) → phòng khách sạn (608, Notes).
+// Tên người thứ ba (Laura) KHÔNG còn là 1 câu hỏi riêng nữa (kịch bản mới
+// bỏ câu "tên thật là gì") — chỉ lộ ra ở chính note của câu 4 như 1 cú twist
+// cuối, ăn khớp với EndCard "Who is Laura?".
 const QUESTIONS: {
   prompt: string;
   answer: string;
@@ -78,78 +86,43 @@ const QUESTIONS: {
   hint: string;
   hintApp: AppKey;
   target?: string;
-  steps?: { app: AppKey; target?: string }[];
   reply: string;
 }[] = [
   {
-    prompt: "Hi, I'm Abby — his girlfriend. His phone's been lighting up past midnight, and he turns it face down every time 😔 What did he save that suspicious contact as in his chats?",
+    prompt: "Hi, I'm Abby — his girlfriend. Someone's been texting him every night, and I bet he saved her number under a fake name. What name did Ryan use to hide her identity?",
     answer: "DELETE LATER",
-    decoys: ["Unknown", "Work - Mike", "Gym Buddy"],
+    decoys: ["Gym Buddy", "Mike from Work", "Unknown"],
     hint: "Open Messages and look at the list of chats — one contact name looks off.",
     hintApp: "messages",
     target: "DELETE LATER",
-    reply: "He always planned to hide this 💔",
+    reply: "DELETE LATER?! He's been hiding their conversations on purpose... Wait... he's paying for her gym membership?",
   },
   {
-    prompt: "So he always planned to hide it. Four years together, and still a secret. What real name does he call her in their chats?",
-    answer: "Lauren",
-    decoys: ["Megan", "Hannah", "Rachel"],
-    hint: "Open that DELETE LATER chat and read what he calls her.",
-    hintApp: "messages",
-    target: "DELETE LATER",
-    reply: "A woman. Of course it's a woman 💔",
-  },
-  // v24 (theo yêu cầu người dùng — "3 câu đầu đều nằm trong 1 app, câu 3
-  // cần sang app khác"): câu 3 (vị trí này) trước là "Hinge" — vẫn hint
-  // sang Messages giống hệt câu 1/2. Đổi thành câu hỏi gốc vốn ở vị trí 4
-  // (quà tặng, hint sang Gmail) để 3 câu đã build không dồn hết vào 1 app —
-  // nối lại lead-in cho khớp reply câu 2 ("A woman. Of course it's a woman
-  // 💔") thay vì reply gốc của câu 3 cũ ("Swiping on strangers...").
-  {
-    prompt: "A woman. Of course it's a woman 💔 He's been spending more than usual lately and blaming work. I bet some of that money went on her. If he bought her a gift, what was it?",
-    answer: "Earrings",
-    decoys: ["Necklace", "Bracelet", "Perfume"],
-    hint: "Open Mail and look for a store email about a gift ready for pickup.",
-    hintApp: "gmail",
-    reply: "Jewelry for her, nothing for me 💍😤",
-  },
-  {
-    prompt: "A woman. Of course it's a woman 💔 We met at a friend's barbecue. Which dating app did they match on?",
-    answer: "Hinge",
-    decoys: ["Tinder", "Bumble", "Facebook Dating"],
-    hint: "Scroll all the way up in that chat to their very first message.",
-    hintApp: "messages",
-    target: "DELETE LATER",
-    reply: "Swiping on strangers... really? 😡",
-  },
-  {
-    prompt: "He hasn't bought me jewelry since our first anniversary. He told me money was tight this month. How much did he pay for the earrings?",
+    prompt: "Wait, he's paying for her gym membership? Last month he told me we couldn't afford to renew MY membership. How much did he spend on hers?",
     answer: "$340",
-    decoys: ["$240", "$430", "$310"],
-    hint: "Open RevoBank → Current Account → find the jewelry store payment.",
-    hintApp: "revolut",
-    reply: "More than he's spent on me all year 😤",
+    decoys: ["$120", "$580", "$245"],
+    hint: "Open Mail and look for a gym membership payment confirmation.",
+    hintApp: "gmail",
+    target: "Premium Fitness Club",
+    reply: "$340?! For another woman's gym membership?! Wait... there's another receipt for $500!",
   },
   {
-    prompt: "Okay. I need to see it with my own eyes, even if it hurts 🥲 Weeks? Months? A whole year? I can't even guess. How long have they been together?",
-    answer: "6 months",
-    decoys: ["3 months", "1 year", "9 months"],
-    hint: "Open Notes → \"Codes\" for the vault PIN, then unlock Photos with it and read the cake.",
-    hintApp: "photos",
-    steps: [
-      { app: "notes", target: "Codes" },
-      { app: "photos" },
-    ],
-    reply: "Six months. Now I have a face to go with it 💔",
+    prompt: "$340 on another woman's gym membership, and there's another receipt for $500 — that was the money we'd saved for our anniversary trip! What did he spend it on?",
+    answer: "A red lace lingerie set",
+    decoys: ["A diamond necklace", "Designer perfume", "A silk robe"],
+    hint: "Open Mail and look for an order confirmation from a lingerie store.",
+    hintApp: "gmail",
+    target: "Velvet Intimates",
+    reply: "Red lingerie?! 💔 He's never bought me anything like that... And that's not even our address!",
   },
   {
-    prompt: "Six months, and still a stranger to me. Now I have a face. What's her last name?",
-    answer: "Reyes",
-    decoys: ["Ramirez", "Rivers", "Romero"],
-    hint: "Open Maps — his saved pin near Cedar Street also lists her full name.",
-    hintApp: "maps",
-    target: "Lauren ❤️",
-    reply: "Thank you for showing me. 💔",
+    prompt: "Red lingerie, sent to an address that isn't even ours. I found a note with the delivery address — a hotel?! He's meeting her tonight! Which hotel room is Ryan meeting her in?",
+    answer: "Room 608",
+    decoys: ["Room 305", "Room 812", "Room 420"],
+    hint: "Open Notes and read tonight's reminder.",
+    hintApp: "notes",
+    target: "Tonight — Don't Forget",
+    reply: "Laura...? Why does that name sound so familiar? It's already 7:50 PM! I still have time to catch them together!",
   },
 ];
 
@@ -164,7 +137,6 @@ const evidenceRounds: CaseConfig["evidenceRounds"] = QUESTIONS.slice(0, MAX_ROUN
   hint: q.hint,
   hintApp: q.hintApp,
   hintTargetId: q.target,
-  hintSteps: q.steps,
 }));
 
 const deleteLaterThread: MessageThread = {
@@ -173,14 +145,8 @@ const deleteLaterThread: MessageThread = {
   time: "Yesterday",
   unread: false,
   msgs: [
-    { me: false, text: "So glad we matched 😅 Never thought Hinge would actually work" },
-    { me: true, text: "Well I'm glad you did. So what do you do when you're not on apps?" },
-    { me: false, text: "I teach pilates. So basically I yell \"squeeze\" at people for a living 😂" },
-    { me: true, text: "Did it arrive okay? 📦" },
-    { me: false, text: "Thank you for the gift 🥹 You spoil me ❤️" },
-    { me: true, text: "Anything for you. Counting down to Friday." },
-    { me: true, text: "Night, Lauren ❤️" },
-    { me: false, text: "Miss you already ❤️" },
+    { me: false, text: "Thanks for paying for my gym membership, babe. ❤️" },
+    { me: true, text: "Anything for you. Don't forget to delete our messages." },
   ],
 };
 
@@ -255,9 +221,12 @@ const config: CaseConfig = {
     { name: "Work - Kevin", time: "Yesterday, 2:03 PM", type: "incoming", detail: "Not answered" },
   ],
   notes: [
+    {
+      title: "Tonight — Don't Forget",
+      body: "📍 Grand Palace Hotel\n🕗 8:00 PM\n🚪 Room 608\n\nPick up the red lingerie package at the front desk.\n\nTell the receptionist:\n\"I'm here to see Laura.\"\n\nMake sure Abby never finds out.",
+    },
     { title: "Codes", body: "Photos: 481207\nWiFi: ryanhome2021" },
     { title: "Grocery", body: "Coffee, eggs, Pickles' food" },
-    { title: "Conference — Austin", body: "Flight + hotel booked. Don't mention to Abby yet." },
   ],
   calendar: [
     { title: "Conference – Austin · L ❤️", date: fmtDate(AUSTIN_DATE), month: fmtMonthKey(AUSTIN_DATE), dateLabel: fmtLabel(AUSTIN_DATE), time: "All day" },
@@ -287,18 +256,18 @@ const config: CaseConfig = {
   },
   gmail: [
     {
-      sender: "Kestrel Jewelers",
-      subject: "Your gift is ready for pickup",
-      preview: "Good news: your order is gift-wrapped and ready",
-      body: "Hi Ryan,\n\nGood news: your order is gift-wrapped and ready for pickup at our K Street store.\n\nItem: 14k gold hoop earrings\nGift wrap: Yes, with a card\n\nThank you for shopping with us,\nKestrel Jewelers",
-      time: "Tue",
+      sender: "Premium Fitness Club",
+      subject: "Payment Successful",
+      preview: "Membership: Premium Plan · Paid by: Ryan · Total: $340",
+      body: "Hi Ryan,\n\nYour payment was successful.\n\nMembership: Premium Plan\nPaid by: Ryan\nTotal: $340\n\nThank you,\nPremium Fitness Club",
+      time: "Wed",
     },
     {
-      sender: "Harbor & Pine",
-      subject: "Your table is confirmed",
-      preview: "Party size: table for 2 · Fri 7:30 PM",
-      body: "Hi Ryan,\n\nYour table is confirmed at Harbor & Pine.\n\nParty size: table for 2\nTime: 7:30 PM\nName on reservation: Callahan\n\nSee you soon,\nThe Harbor & Pine team",
-      time: "Fri",
+      sender: "Velvet Intimates",
+      subject: "Order Confirmed",
+      preview: "Item: Red Lace Lingerie Set · Total: $500",
+      body: "Hi Ryan,\n\nYour order is confirmed.\n\nItem: Red Lace Lingerie Set\nTotal: $500\nDelivery: Special instructions provided by customer.\n\nThank you,\nVelvet Intimates",
+      time: "Thu",
     },
     {
       sender: "Brightline HR",
@@ -323,9 +292,9 @@ const config: CaseConfig = {
   revolut: {
     balance: "$8,420.50",
     transactions: [
-      { name: "Kestrel Jewelers", amount: "-$340.00", date: "Tue", note: "Jewelry store" },
+      { name: "Premium Fitness Club", amount: "-$340.00", date: "Wed", note: "Membership payment" },
       { name: "Seaside Cottage", amount: "-$230.00", date: "Fri", note: "Airbnb · 1 night" },
-      { name: "Harbor & Pine", amount: "-$165.00", date: "Fri", note: "Dinner for 2" },
+      { name: "Velvet Intimates", amount: "-$500.00", date: "Thu", note: "Online order" },
       { name: "Ironworks Gym", amount: "-$39.99", date: "Sun", note: "Membership renewal" },
       { name: "Capitol Auto Care", amount: "-$89.40", date: "Mon", note: "Brake pads" },
       { name: "Payroll · Brightline", amount: "+$3,120.00", date: "Fri" },
@@ -333,22 +302,19 @@ const config: CaseConfig = {
   },
   maps: {
     locations: [
-      { name: "Lauren ❤️", subtitle: "Lauren Reyes" },
       { name: "Ironworks Gym", subtitle: "Sacramento · visited often" },
-      { name: "Harbor & Pine", subtitle: "San Diego" },
+      { name: "Grand Palace Hotel", subtitle: "Sacramento" },
     ],
     sectionLabel: "Saved places",
   },
-  // v24 (theo feedback — "đoạn cuối endcard có đúng với cốt truyện không"):
-  // subhead gốc nhắc "Six months" + "a cottage by the sea" — chi tiết của
-  // câu hỏi 6-7 gốc (đã bị cắt khi case chỉ còn 3 câu, xem MAX_ROUNDS).
-  // Người chơi bản 3 câu chỉ biết được: tên lưu "DELETE LATER", tên thật
-  // Lauren, và món quà là bông tai — đổi lại subhead cho khớp đúng 3 điều
-  // người chơi thực sự khám phá ra, không nhắc chi tiết chưa hề xuất hiện.
+  // v24 (kịch bản mới): EndCard khớp đúng 4 điều người chơi thực sự khám
+  // phá ra (tên lưu giả, số tiền gym, món quà, phòng khách sạn) + 2 câu hỏi
+  // cliffhanger đúng nguyên văn kịch bản gửi ("WHO IS LAURA?" / "WHAT'S
+  // REALLY HAPPENING IN ROOM 608?").
   endCard: {
-    headline: "I'm not going to wait.",
-    subhead: "A contact saved as \"DELETE LATER,\" a girlfriend named Lauren, and earrings he never bought me. I'm sitting him down tonight.",
-    ctaLabel: "See what happens next",
+    headline: "Who is Laura?",
+    subhead: "A contact saved as \"DELETE LATER,\" a stranger's gym membership, red lingerie sent to someone else's address, and a hotel room booked for tonight. What's really happening in Room 608?",
+    ctaLabel: "Uncover the truth",
   },
 };
 
