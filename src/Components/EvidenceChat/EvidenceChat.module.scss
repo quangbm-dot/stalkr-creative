@@ -363,8 +363,15 @@
 // v24 (theo yêu cầu người dùng): còn 3 đáp án (không phải 4) — xếp dọc 1
 // cột. Bấm 1 dòng chỉ ĐIỀN chữ vào ô nhập bên dưới (không gửi luôn — xem
 // onClick trong .tsx), gửi thật qua Enter/nút ➤.
+// v24 (theo feedback — "thứ tự hiện khi hiện dialog đáp án nó cần có
+// opacity nhẹ nhàng rồi lên chứ loạn quá"): trước đây cả khối (thanh
+// "Quick replies" + chip) mount cái RỤP không animation gì, trong khi
+// bong bóng text ngay phía trên lại fade+trượt nhẹ (.replyIn) — 2 kiểu
+// xuất hiện khác nhau cùng lúc nhìn lộn xộn. Cho cả khối fade nhẹ y hệt
+// bong bóng để đồng bộ.
 .choicesWrap {
   width: 100%;
+  animation: replyIn 0.3s ease-out;
 }
 
 // Hàng nhãn "⚡ Quick replies" + nút mũi tên thu gọn/mở khối đáp án — bấm
