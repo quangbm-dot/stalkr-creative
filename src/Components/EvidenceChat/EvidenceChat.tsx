@@ -3,8 +3,6 @@ import type { CaseConfig } from "../../types/case";
 import Confetti from "../Confetti/Confetti";
 import openLinkApp, { trackPlayableEvent } from "../../services/AdController";
 import endLogo from "../../Assets/UI/icon-end-card.webp";
-import Icon from "../Icon/Icon";
-import { iconHeartFilled } from "../../Assets/Icons/icons";
 import styles from "./EvidenceChat.module.scss";
 
 interface EvidenceChatProps {
@@ -324,9 +322,6 @@ export default function EvidenceChat({
         <span className={styles.hintMark}>💡</span>
         <div className={styles.hintBubble}>
           {round.hint}
-          <button type="button" className={styles.hintBubbleBack} onClick={() => onExpandedChange(false)}>
-            ← Back to the phone
-          </button>
         </div>
       </div>
     </div>
@@ -376,6 +371,16 @@ export default function EvidenceChat({
     if (!questionShown || answersCollapsed) return;
     setAnswersCollapsed(true);
   };
+
+  // v24 (theo yêu cầu người dùng — "quick reply luôn luôn hiện, chỉ ẩn khi
+  // user bấm ẩn, thoát ra vào lại dialog vẫn auto bật"): answersCollapsed
+  // trước chỉ reset ở resetForRound() (đổi CÂU) — nếu người chơi tự thu gọn
+  // (bấm nút mũi tên hoặc cuộn tay, xem handleUserScrollGesture) rồi đóng
+  // popup lại (expanded=false) và mở lại (expanded=true) TRONG CÙNG 1 câu,
+  // khối đáp án vẫn ở trạng thái ẩn — mỗi lần MỞ LẠI popup phải tự bật lại.
+  useEffect(() => {
+    if (expanded) setAnswersCollapsed(false);
+  }, [expanded]);
 
   // v20: TRƯỚC đây việc "dọn dẹp" khi sang round mới (showHint/phase/
   // sentText/lineIndex/...) nằm trong 1 useEffect phụ thuộc [roundIndex] —
@@ -710,31 +715,12 @@ export default function EvidenceChat({
           {round && (
             <div className={styles.headerAvatarWrap}>
               <img className={styles.headerAvatar} src={round.informant.avatar} alt={round.informant.name} />
-              <span className={styles.headerEyeBadge}>
-                <svg viewBox="0 0 40 24" width="13" height="8" fill="none">
-                  <path
-                    d="M2 12c4-8 12-10 18-10s14 2 18 10c-4 8-12 10-18 10S6 20 2 12z"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                  />
-                  <circle cx="20" cy="12" r="4" stroke="currentColor" strokeWidth="2.4" />
-                </svg>
-              </span>
             </div>
           )}
 
           <div className={styles.headerText}>
             {round && <span className={styles.headerName}>{round.informant.name}</span>}
-          </div>
-
-          {/* v22: badge tym trang trí cạnh header, theo khung video tham
-              khảo — KHÔNG có coin (người dùng yêu cầu bỏ hẳn), KHÔNG có
-              logic thật phía sau. Nút folder/cờ đã bỏ — không dùng tới. */}
-          <div className={styles.headerIcons} aria-hidden="true">
-            <span className={styles.headerHeartPill}>
-              <Icon src={iconHeartFilled} size={13} />
-              <span>3</span>
-            </span>
+            <span className={styles.headerSubtitle}>Need your help!</span>
           </div>
         </div>
 

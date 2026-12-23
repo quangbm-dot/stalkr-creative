@@ -172,11 +172,7 @@ function App({ caseData }: { caseData: CaseConfig }) {
       statusBarDark={stage !== "intro" || introCinema}
       aboveBar={
         stage === "phone" ? (
-          <TopBar
-            ownerFirst={caseData.owner.first}
-            current={evidenceFound}
-            total={caseData.evidenceTotal}
-          />
+          <TopBar ownerFirst={caseData.owner.first} />
         ) : undefined
       }
       ctaBar={

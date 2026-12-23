@@ -99,7 +99,7 @@ const QUESTIONS: {
     reply: "DELETE LATER?! He's been hiding their conversations on purpose... Wait... he's paying for her gym membership?",
   },
   {
-    prompt: "Wait, he's paying for her gym membership? Last month he told me we couldn't afford to renew MY membership. How much did he spend on hers?",
+    prompt: "Last month he told me we couldn't afford to renew MY gym membership. How much did he spend on hers?",
     answer: "$340",
     decoys: ["$120", "$580", "$245"],
     hint: "Open Mail and look for a gym membership payment confirmation.",
@@ -108,7 +108,7 @@ const QUESTIONS: {
     reply: "$340?! For another woman's gym membership?! Wait... there's another receipt for $500!",
   },
   {
-    prompt: "$340 on another woman's gym membership, and there's another receipt for $500 — that was the money we'd saved for our anniversary trip! What did he spend it on?",
+    prompt: "That was the money we'd saved for our anniversary trip! What did he spend it on?",
     answer: "A red lace lingerie set",
     decoys: ["A diamond necklace", "Designer perfume", "A silk robe"],
     hint: "Open Mail and look for an order confirmation from a lingerie store.",
@@ -117,7 +117,7 @@ const QUESTIONS: {
     reply: "Red lingerie?! 💔 He's never bought me anything like that... And that's not even our address!",
   },
   {
-    prompt: "Red lingerie, sent to an address that isn't even ours. I found a note with the delivery address — a hotel?! He's meeting her tonight! Which hotel room is Ryan meeting her in?",
+    prompt: "I found a note with the delivery address — a hotel?! He's meeting her tonight! Which hotel room is Ryan meeting her in?",
     answer: "Room 608",
     decoys: ["Room 305", "Room 812", "Room 420"],
     hint: "Open Notes and read tonight's reminder.",

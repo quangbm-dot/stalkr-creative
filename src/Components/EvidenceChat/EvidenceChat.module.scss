@@ -96,23 +96,6 @@
   box-shadow: 0 3px 8px rgba(20, 40, 70, 0.18);
 }
 
-// Icon mắt (nhận diện "đang theo dõi" của game) — giữ lại nhưng thu nhỏ
-// thành 1 badge tròn đè góc dưới-phải avatar, thay vì nổi to bên cạnh.
-.headerEyeBadge {
-  position: absolute;
-  bottom: -2px;
-  right: -2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--meta-accent);
-  box-shadow: 0 2px 4px rgba(20, 40, 70, 0.2);
-}
-
 .headerText {
   flex: 1 1 auto;
   min-width: 0;
@@ -131,27 +114,13 @@
   text-overflow: ellipsis;
 }
 
-// v22: hàng icon trang trí (tym/folder/cờ) cạnh header — xem comment JSX,
-// không có logic thật phía sau, chỉ đứng cho giống khung game của video.
-.headerIcons {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.headerHeartPill {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  height: 26px;
-  padding: 0 8px;
-  border-radius: 13px;
-  background: var(--ios-red);
-  color: #fff;
+.headerSubtitle {
   font-family: var(--font-sans);
-  font-weight: 800;
   font-size: 12px;
+  color: #6b7a8e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 // QA review (#dev) — lướt câu hỏi/đáp án không cần tìm đúng manh mối thật.
@@ -314,22 +283,6 @@
   font-weight: 400;
   line-height: 1.35;
   animation: replyIn 0.3s ease-out;
-}
-
-// v22: nút "← Back to the phone" trong bong bóng gợi ý — đúng kiểu nút
-// trong ảnh mẫu (pill xanh đậm, chữ trắng đậm), đứng riêng 1 dòng dưới text.
-.hintBubbleBack {
-  display: block;
-  margin-top: 8px;
-  padding: 7px 14px;
-  border: none;
-  border-radius: 999px;
-  background: var(--grad-2);
-  color: #fff;
-  font-family: var(--font-sans);
-  font-weight: 700;
-  font-size: 13px;
-  cursor: pointer;
 }
 
 .hintMark {
@@ -657,17 +610,24 @@
 // HomeScreen) thay vì căn giữa theo chiều dọc: glyph emoji có nhiều khoảng
 // trống phía trên trong khung ký tự của nó nên top:50% từng khiến bàn tay
 // nhìn lệch xuống dưới/ra ngoài nút.
+// v24 (theo feedback — "hand tutorial xoay ngược lại cho đỡ bị che mất"):
+// trước neo bottom-right (right: 2px) — .snoopWrap bleed rộng hơn sheet
+// 32px (margin: 0 -16px -16px) nên mép phải của nó sát luôn mép màn hình,
+// khiến bàn tay bị khung điện thoại cắt mất 1 phần. Đổi sang neo bottom-LEFT
+// + lật ngang (scaleX(-1)) — còn đủ khoảng trống bên trái, bàn tay không
+// còn bị che/cắt.
 .snoopHint {
   position: absolute;
   z-index: 5;
   bottom: -12px;
-  right: 2px;
+  left: 2px;
   font-size: 32px;
   line-height: 1;
   pointer-events: none;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
   animation: choiceTap 1.1s ease-in-out infinite;
-  transform-origin: bottom right;
+  transform-origin: bottom left;
+  transform: scaleX(-1);
 }
 
 @keyframes choiceTap {

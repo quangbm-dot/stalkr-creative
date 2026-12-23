@@ -4,8 +4,6 @@ import styles from "./TopBar.module.scss";
 
 interface TopBarProps {
   ownerFirst: string;
-  current: number;
-  total: number;
 }
 
 /**
@@ -14,7 +12,7 @@ interface TopBarProps {
  * luôn ở đây (gộp chung 1 khối info phía trên), không cần theme sáng/tối
  * vì nền lúc nào cũng đen.
  */
-export default function TopBar({ ownerFirst, current, total }: TopBarProps) {
+export default function TopBar({ ownerFirst }: TopBarProps) {
   return (
     <div className={styles.wrap}>
       <div className={styles.statusSlot}>
@@ -26,9 +24,6 @@ export default function TopBar({ ownerFirst, current, total }: TopBarProps) {
           <button type="button" className={styles.download} onClick={openLinkApp}>
             ⬇ Download
           </button>
-          <span className={styles.progress}>
-            Question {current}/{total}
-          </span>
         </div>
       </div>
     </div>

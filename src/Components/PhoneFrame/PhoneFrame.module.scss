@@ -77,7 +77,14 @@
   height: 96px;
   box-sizing: border-box;
   background: #000;
-  z-index: 3;
+  // v24 (theo yêu cầu người dùng — "đẩy nút download lên trên tất cả, kể cả
+  // mở dialog cũng không bị đè overlay lên"): trước z-index: 3, thấp hơn cả
+  // .backdrop (z-index 39) của EvidenceChat — khi popup chat mở, lớp phủ đen
+  // mờ 50% của .backdrop đè lên LUÔN cả dải này, làm nút Download/Question
+  // x/y bị tối đi. Đẩy lên trên MỌI z-index dùng trong app (.fullTeaser cao
+  // nhất ở EvidenceChat.module.scss là 70) để luôn nổi rõ, không bị dialog
+  // nào che/làm tối.
+  z-index: 100;
 }
 
 // v22: thanh CTA "Open Questions" — xem comment JSX/BottomCtaBar. THAY HẲN

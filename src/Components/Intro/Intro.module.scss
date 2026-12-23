@@ -5,19 +5,14 @@
   flex-direction: column;
   // Chừa chỗ cho StatusBar giả (9:41/sóng/pin, cao 30px) vẽ đè lên trên.
   padding: 44px 16px 10px;
-  // v22: nền sáng gần trắng rắc "sao" lấp lánh nhạt (theo video tham khảo)
-  // thay cho gradient xanh dương cũ — 2 lớp dot pattern rẻ tiền, không cần
-  // ảnh: 1 lớp to thưa làm "ngôi sao", 1 lớp nhỏ dày làm "hạt bụi sao".
+  // v24 (theo asset người dùng cung cấp): nền ảnh tĩnh chat_bg.png (sáng,
+  // rắc sao/chấm nhạt) thay cho pattern CSS dựng bằng radial-gradient trước
+  // đó (giữ #f4f8fc làm màu nền dự phòng khi ảnh chưa tải xong).
   background-color: #f4f8fc;
-  // 3 lớp kích thước LẺ/nguyên tố cùng nhau (61/97/149px, không chia hết
-  // cho nhau) + tâm chấm lệch nhau — tránh 2 lớp "khớp" thành lưới đều mắt
-  // thường nhận ra, trước chỉ 2 lớp 64/28px nhìn ra ngay là lưới ô vuông.
-  background-image:
-    radial-gradient(circle at 20% 30%, rgba(130, 170, 220, 0.5) 1.6px, transparent 1.8px),
-    radial-gradient(circle at 65% 15%, rgba(130, 170, 220, 0.32) 1.1px, transparent 1.3px),
-    radial-gradient(circle at 40% 75%, rgba(130, 170, 220, 0.3) 1px, transparent 1.2px);
-  background-size: 61px 61px, 97px 97px, 149px 149px;
-  background-position: 0 0, 0 0, 0 0;
+  background-image: url("../../Assets/UI/chat_bg.png");
+  background-size: cover;
+  background-position: top center;
+  background-repeat: no-repeat;
   font-family: var(--font-sans);
 }
 
@@ -70,25 +65,6 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-
-  // v24 (theo feedback — "lúc scroll bị 1 gạch xọc"): bản trước dùng
-  // mask-image mờ dần trên .log, nhưng mask cắt NGAY GIỮA bong bóng đang
-  // cuộn tạo 1 đường seam/gạch rõ rệt (lỗi dựng hình của mask-image khi
-  // chồng lên bubble có border-radius/box-shadow riêng). Đổi sang 1 lớp
-  // phủ gradient thường (không mask, không cuộn — đứng yên trên .log),
-  // mờ dần từ màu nền .stage xuống trong suốt, không cắt nội dung nên
-  // không còn seam.
-  &::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 28px;
-    background: linear-gradient(to bottom, #f4f8fc, rgba(244, 248, 252, 0));
-    pointer-events: none;
-    z-index: 2;
-  }
 }
 
 .header {
