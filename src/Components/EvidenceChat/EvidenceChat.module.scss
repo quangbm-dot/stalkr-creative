@@ -842,7 +842,10 @@
 }
 .replyThem {
   align-self: flex-start;
-  background: #e4ecf6;
+  // v24 (theo feedback — "cái nền text chat đổi thành màu trắng"): trắng
+  // thay cho xám-xanh nhạt cũ, đồng bộ với .questionBubble (cũng đã đổi
+  // trắng) — nổi rõ hơn hẳn trên nền trời xanh phía sau.
+  background: #fff;
   color: #0b1f3a;
   border-bottom-left-radius: 6px;
 }
