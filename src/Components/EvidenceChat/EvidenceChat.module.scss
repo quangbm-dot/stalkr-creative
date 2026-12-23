@@ -610,25 +610,23 @@
 // HomeScreen) thay vì căn giữa theo chiều dọc: glyph emoji có nhiều khoảng
 // trống phía trên trong khung ký tự của nó nên top:50% từng khiến bàn tay
 // nhìn lệch xuống dưới/ra ngoài nút.
-// v24 (theo feedback + ảnh mẫu tham khảo — bàn tay neo góc dưới-phải của
-// nút, đè nhẹ lên mép dưới-phải, không bị cắt): trước neo "right: 2px"
-// tính theo .snoopWrap — wrap này bleed rộng hơn nút thật 16px mỗi bên
-// (margin: 0 -16px -16px, trong khi .snoopBtn width:100% vẫn nằm trong
-// phần padding 16px của wrap) nên "right: 2px" đặt bàn tay sát luôn mép
-// MÀN HÌNH (ngoài rìa nút thật 16px), bị khung điện thoại cắt mất 1 phần.
-// Cộng thêm đúng 16px bleed đó (2 + 16 = 18, lùi thêm chút cho giống ảnh
-// mẫu) để bàn tay đứng ĐÚNG cạnh nút thật, không chạm rìa khung.
+// v24 (theo feedback — "đưa tay vào sát giữa, chếch 1 chút bên phải"):
+// trước neo hẳn ra góc phải (right: 22px). left tính theo % bề rộng CỦA
+// .snoopWrap (nơi bàn tay định vị absolute) — 50% là giữa nút, nhích thêm
+// vài % để chếch nhẹ sang phải. Dùng "left" (không phải "transform:
+// translateX") để không bị animation choiceTap (set thẳng "transform" mỗi
+// keyframe) ghi đè mất độ lệch này.
 .snoopHint {
   position: absolute;
   z-index: 5;
   bottom: -12px;
-  right: 22px;
+  left: 58%;
   font-size: 32px;
   line-height: 1;
   pointer-events: none;
   filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
   animation: choiceTap 1.1s ease-in-out infinite;
-  transform-origin: bottom right;
+  transform-origin: bottom center;
 }
 
 @keyframes choiceTap {
