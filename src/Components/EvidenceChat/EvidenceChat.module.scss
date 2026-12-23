@@ -523,6 +523,16 @@
   &:disabled {
     opacity: 0.6;
   }
+
+  // v24 (theo feedback — "bấm vào Your Answer thì viền nó đen xấu lắm"):
+  // input không nằm trong nhóm button/a/[role=button] được reset outline ở
+  // index.css, nên khi focus vẫn hiện viền mặc định của trình duyệt (đen).
+  // Tắt nó đi, thay bằng viền + halo xanh nhạt hợp màu accent của app.
+  &:focus {
+    outline: none;
+    border-color: var(--meta-accent);
+    box-shadow: 0 0 0 3px rgba(47, 143, 224, 0.18);
+  }
 }
 
 // v24 (final, theo feedback — "vòng tròn 2 nút bé quá không đồng bộ với

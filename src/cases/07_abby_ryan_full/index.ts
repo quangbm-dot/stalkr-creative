@@ -237,7 +237,17 @@ const config: CaseConfig = {
   home: { pages: [page1, page2], dock },
   messages,
   whatsapp: [],
-  calls: [],
+  // v24 (theo yêu cầu người dùng — "phone đang không có cuộc gọi nào"):
+  // thêm vài cuộc gọi bình thường — KHÔNG lộ tên "Lauren"/"DELETE LATER"
+  // (đó là đáp án Q1/Q2 người chơi phải tự tìm trong Messages), cuộc gọi
+  // "Unknown" lúc nửa đêm chỉ gợi nhẹ đúng chi tiết "điện thoại sáng lúc
+  // nửa đêm" đã nhắc ở câu 1, không nói thẳng ra.
+  calls: [
+    { name: "Abby ❤️", time: "Today, 7:40 AM", type: "incoming", detail: "2 min" },
+    { name: "Unknown", time: "Yesterday, 11:52 PM", type: "missed" },
+    { name: "Mom", time: "Yesterday, 6:15 PM", type: "outgoing", detail: "9 min" },
+    { name: "Work - Kevin", time: "Yesterday, 2:03 PM", type: "incoming", detail: "Not answered" },
+  ],
   notes: [
     { title: "Codes", body: "Photos: 481207\nWiFi: ryanhome2021" },
     { title: "Grocery", body: "Coffee, eggs, Pickles' food" },
@@ -246,7 +256,21 @@ const config: CaseConfig = {
   calendar: [
     { title: "Conference – Austin · L ❤️", date: fmtDate(AUSTIN_DATE), month: fmtMonthKey(AUSTIN_DATE), dateLabel: fmtLabel(AUSTIN_DATE), time: "All day" },
   ],
-  instagram: { username: "ryan.callahan", displayName: "Ryan Callahan", avatar: img("ryan"), posts: [] },
+  // v24 (theo yêu cầu người dùng — "Instar không có cái ảnh nào"): dùng lại
+  // ảnh ĐÃ có sẵn trong case (gaslamp/seaside đã nhúng cho Airbnb, team_photo
+  // đã nhúng cho Photos) — import.meta.glob ở đầu file nhúng base64 TẤT CẢ
+  // ảnh trong img/ dù có gọi img() hay không, nên dùng lại không tốn thêm
+  // 1 byte nào cho dung lượng build (đã chốt phải dưới 5MB).
+  instagram: {
+    username: "ryan.callahan",
+    displayName: "Ryan Callahan",
+    avatar: img("ryan"),
+    posts: [
+      { image: img("team_photo"), location: "Downtown", caption: "Good people, good food 🍻" },
+      { image: img("wallpaper"), location: "Overlook Point", caption: "Sunday reset." },
+      { image: img("seaside_cottage"), location: "San Diego, CA", caption: "Needed this view." },
+    ],
+  },
   airbnb: {
     name: "Ryan Callahan",
     img: img("wallpaper"),
